@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#eeebe4" stroke="#c8c2b6" stroke-width="3"/>
+  <rect x="10" y="11" width="44" height="3.5" rx="1.75" fill="#436fb5"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Times New Roman,Georgia,serif" font-size="16.5" font-weight="700" letter-spacing="-0.3" fill="#14161a">NEWS</text>
+  <rect x="10" y="50" width="44" height="2" rx="1" fill="#cfc9bc"/>
+</svg>
