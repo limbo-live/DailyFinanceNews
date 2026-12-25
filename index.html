@@ -1292,7 +1292,6 @@
       </div>
       <div class="card-preview-actions">
         <button class="util-btn" id="btnCardNativeShare" style="display:none;">存相册 / 分享</button>
-        <button class="util-btn" id="btnCardDirectDownload">下载图片</button>
         <button class="util-btn" id="btnCardPreviewDone">关闭</button>
       </div>
     </div>
@@ -2472,7 +2471,6 @@
       const cardPreviewModal = document.getElementById("cardPreviewModal");
       const cardPreviewCloseBtn = document.getElementById("cardPreviewCloseBtn");
       const btnCardPreviewDone = document.getElementById("btnCardPreviewDone");
-      const btnCardDirectDownload = document.getElementById("btnCardDirectDownload");
       const btnCardNativeShare = document.getElementById("btnCardNativeShare");
 
       if (cardPreviewCloseBtn) cardPreviewCloseBtn.addEventListener("click", closeCardPreview);
@@ -2480,14 +2478,6 @@
       if (cardPreviewModal) {
         cardPreviewModal.addEventListener("click", e => {
           if (e.target.id === "cardPreviewModal") closeCardPreview();
-        });
-      }
-      if (btnCardDirectDownload) {
-        btnCardDirectDownload.addEventListener("click", () => {
-          if (currentCardBlob) {
-            triggerCardFileDownload(currentCardBlob, currentCardFilename);
-            showToast("已开始下载图片");
-          }
         });
       }
       if (btnCardNativeShare) {
