@@ -1628,7 +1628,7 @@
 
           const sortedItems = (sec.key === "news" || sec.key === "social")
             ? [...items].sort((a, b) => (b.weight || 0) - (a.weight || 0))
-            : items;
+            : [...items].sort((a, b) => (b.isHot ? 1 : 0) - (a.isHot ? 1 : 0));
 
           sortedItems.forEach(it => orderedVisibleIds.push(it.id));
 
