@@ -1970,25 +1970,27 @@
         }
         y += titleLines.length * titleLH + 14;
 
-        // 来源信息条
-        const srcText = `${item.tier === "social" ? "热议平台与出处" : "出处"}：${item.originalSource || item.sourceShort || "综合公开信息"}`;
-        ctx.font = `500 13px ${FONT_STACK}`;
-        const srcLines = wrapCanvasLines(ctx, srcText, CONTENT_W - 24);
-        const srcBoxH = srcLines.length * 20 + 18;
-        if (draw) {
-          drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, srcBoxH, 7);
-          ctx.fillStyle = "rgba(18, 19, 23, 0.028)";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(18, 19, 23, 0.075)";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.fillStyle = "#5d616e";
-          ctx.textBaseline = "top";
-          srcLines.forEach((line, idx) => {
-            ctx.fillText(line, CONTENT_X + 12, y + 10 + idx * 20);
-          });
+        // 来源信息条（社会热点底部已有「热议平台」，不再重复展示上方灰框）
+        if (item.tier !== "social") {
+          const srcText = `出处：${item.originalSource || item.sourceShort || "综合公开信息"}`;
+          ctx.font = `500 13px ${FONT_STACK}`;
+          const srcLines = wrapCanvasLines(ctx, srcText, CONTENT_W - 24);
+          const srcBoxH = srcLines.length * 20 + 18;
+          if (draw) {
+            drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, srcBoxH, 7);
+            ctx.fillStyle = "rgba(18, 19, 23, 0.028)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(18, 19, 23, 0.075)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = "#5d616e";
+            ctx.textBaseline = "top";
+            srcLines.forEach((line, idx) => {
+              ctx.fillText(line, CONTENT_X + 12, y + 10 + idx * 20);
+            });
+          }
+          y += srcBoxH + 14;
         }
-        y += srcBoxH + 14;
 
         // 自建权重说明条（新闻 / 社会热点）
         if (typeof item.weight === "number" && item.weightNote) {
