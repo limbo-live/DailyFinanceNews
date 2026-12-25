@@ -36,7 +36,7 @@ window.DAILY_BRIEFING_DATA = {
           "name": "费城半导体",
           "code": "SOX",
           "price": "9,743.25",
-          "change": -0.90,
+          "change": -0.9,
           "changeText": "-0.90%"
         },
         {
@@ -56,7 +56,7 @@ window.DAILY_BRIEFING_DATA = {
           "name": "沪深 300",
           "code": "000300",
           "price": "3,929.50",
-          "change": 0.00,
+          "change": 0,
           "changeText": "0.00%"
         },
         {
@@ -187,7 +187,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "跨市场 · 芯片出口管制",
       "isHot": true,
-      "time": "2026-12-25 01:40 BJT",
+      "time": "2026-12-24 隔夜",
       "sourceShort": "CBS / Forbes / 外交部",
       "originalSource": "CBS News / Forbes / 中国外交部与商务部例行记者会",
       "sourceUrl": "https://www.cbsnews.com/",
@@ -205,10 +205,30 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "中长期强化全球先进AI芯片与半导体设备的双轨割裂格局：今日A股开盘海外算力链情绪仍存压制，而国产AI芯片、光刻机零部件、存储及国产设备材料自主替代主线再获政策与事件催化。",
       "tickers": [
-        { "code": "SOX", "name": "费城半导体", "chg": "-0.90%", "dir": "down" },
-        { "code": "NVDA.US", "name": "英伟达", "chg": "+0.72%", "dir": "up" },
-        { "code": "AVGO.US", "name": "博通", "chg": "-0.32%", "dir": "down" },
-        { "code": "000688", "name": "科创 50", "chg": "+1.35%", "dir": "up" }
+        {
+          "code": "SOX",
+          "name": "费城半导体",
+          "chg": "-0.90%",
+          "dir": "down"
+        },
+        {
+          "code": "NVDA.US",
+          "name": "英伟达",
+          "chg": "+0.72%",
+          "dir": "up"
+        },
+        {
+          "code": "AVGO.US",
+          "name": "博通",
+          "chg": "-0.32%",
+          "dir": "down"
+        },
+        {
+          "code": "000688",
+          "name": "科创 50",
+          "chg": "+1.35%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -217,7 +237,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "中国宏观 · 资本市场稳市",
       "isHot": true,
-      "time": "2026-12-24 19:20 BJT",
+      "time": "2026-12-24 18:11 BJT",
       "sourceShort": "新华社 / 证券时报",
       "originalSource": "新华社 / 证券时报 / 联合早报",
       "sourceUrl": "https://www.xinhuanet.com/",
@@ -233,9 +253,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "直接巩固沪深300等宽基指数底部支撑与券商、红利权重板块估值安全垫，有助于缓解年末机构调仓引发的流动性负反馈担忧。",
       "tickers": [
-        { "code": "000300", "name": "沪深 300", "chg": "0.00%", "dir": "up" },
-        { "code": "000001", "name": "上证指数", "chg": "+0.14%", "dir": "up" },
-        { "code": "A50", "name": "富时A50夜盘", "chg": "-0.02%", "dir": "down" }
+        {
+          "code": "000300",
+          "name": "沪深 300",
+          "chg": "0.00%",
+          "dir": "up"
+        },
+        {
+          "code": "000001",
+          "name": "上证指数",
+          "chg": "+0.14%",
+          "dir": "up"
+        },
+        {
+          "code": "A50",
+          "name": "富时A50夜盘",
+          "chg": "-0.02%",
+          "dir": "down"
+        }
       ]
     },
     {
@@ -244,7 +279,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "中国货币 · 流动性工具",
       "isHot": true,
-      "time": "2026-12-24 17:15 BJT",
+      "time": "2026-12-24",
       "sourceShort": "新华社 / 央行",
       "originalSource": "中国人民银行公告 / 新华社 / 搜狐财经",
       "sourceUrl": "https://www.xinhuanet.com/",
@@ -260,8 +295,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "对国债收益率短端形成温和锚定，保持货币市场跨年资金成本平稳，维持“适度宽松”取向不变。",
       "tickers": [
-        { "code": "000001", "name": "上证指数", "chg": "+0.14%", "dir": "up" },
-        { "code": "CNY", "name": "人民币中间价", "chg": "+41bp", "dir": "up" }
+        {
+          "code": "000001",
+          "name": "上证指数",
+          "chg": "+0.14%",
+          "dir": "up"
+        },
+        {
+          "code": "CNY",
+          "name": "人民币中间价",
+          "chg": "+41bp",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -270,7 +315,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "全球汇市 · 人民币走强",
       "isHot": false,
-      "time": "2026-12-24 09:30 BJT",
+      "time": "2026-12-24 09:15 BJT",
       "sourceShort": "经济通 / 文汇报",
       "originalSource": "中国外汇交易中心 / 香港文汇报 / 经济通",
       "sourceUrl": "https://www.wenweipo.com/",
@@ -286,9 +331,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利好航空、造纸、境外债占比较高房企及港股/中概外资定价资产，但对低毛利纯汇率敏感出口代工企业构成一定汇兑压力。",
       "tickers": [
-        { "code": "CNY", "name": "人民币中间价", "chg": "+41bp", "dir": "up" },
-        { "code": "DXY", "name": "美元指数", "chg": "-0.25%", "dir": "down" },
-        { "code": "HXC", "name": "纳指金龙", "chg": "+2.03%", "dir": "up" }
+        {
+          "code": "CNY",
+          "name": "人民币中间价",
+          "chg": "+41bp",
+          "dir": "up"
+        },
+        {
+          "code": "DXY",
+          "name": "美元指数",
+          "chg": "-0.25%",
+          "dir": "down"
+        },
+        {
+          "code": "HXC",
+          "name": "纳指金龙",
+          "chg": "+2.03%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -297,7 +357,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "中国宏观 · 民营经济",
       "isHot": false,
-      "time": "2026-12-24 16:00 BJT",
+      "time": "2026-12-24",
       "sourceShort": "人民网 / 证券时报",
       "originalSource": "国家发改委等七部门通知 / 人民网 / 中证网",
       "sourceUrl": "https://www.cs.com.cn/",
@@ -312,8 +372,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "中长期提振民营企业家投资与扩产信心，利好专精特新中小科技企业、民营软件与高端装备制造商获取政府/国企采购订单。",
       "tickers": [
-        { "code": "399006", "name": "创业板指", "chg": "+0.48%", "dir": "up" },
-        { "code": "000688", "name": "科创 50", "chg": "+1.35%", "dir": "up" }
+        {
+          "code": "399006",
+          "name": "创业板指",
+          "chg": "+0.48%",
+          "dir": "up"
+        },
+        {
+          "code": "000688",
+          "name": "科创 50",
+          "chg": "+1.35%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -322,7 +392,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "中国能源 · 物价民生",
       "isHot": false,
-      "time": "2026-12-24 17:00 BJT",
+      "time": "2026-12-24 14:59 BJT",
       "sourceShort": "人民日报 / 北京日报",
       "originalSource": "国家发改委公告 / 人民网 / 北京日报",
       "sourceUrl": "https://www.bjd.com.cn/",
@@ -337,7 +407,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "边际降低公路物流、快递运输、农业机械与线下出行产业链的燃油成本，对CPI交通燃料分项形成小幅平滑。",
       "tickers": [
-        { "code": "WTI", "name": "WTI原油", "chg": "-0.44%", "dir": "down" }
+        {
+          "code": "WTI",
+          "name": "WTI原油",
+          "chg": "-0.44%",
+          "dir": "down"
+        }
       ]
     },
     {
@@ -346,7 +421,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "中国政策 · 医疗医保",
       "isHot": false,
-      "time": "2026-12-24 11:10 BJT",
+      "time": "2026-12-24",
       "sourceShort": "人民网 / 东财 / 中国网",
       "originalSource": "国新办政策例行吹风会 / 国家医保局 / 人民网",
       "sourceUrl": "https://www.china.com.cn/",
@@ -363,7 +438,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "显著利好细胞免疫治疗、IgA肾病（泰它西普等）、血友病非因子疗法及创新肿瘤药龙头2027年放量预期，同时推动商业补充医疗险产品迭代。",
       "tickers": [
-        { "code": "000300", "name": "沪深 300", "chg": "0.00%", "dir": "up" }
+        {
+          "code": "000300",
+          "name": "沪深 300",
+          "chg": "0.00%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -372,7 +452,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "全球大宗 · 债金油",
       "isHot": false,
-      "time": "2026-12-25 03:10 BJT",
+      "time": "2026-12-24 隔夜",
       "sourceShort": "Investing / Kitco / 金十",
       "originalSource": "Investing.com / Kitco / 网易财经 / 金十数据",
       "sourceUrl": "https://www.kitco.com/",
@@ -388,9 +468,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利好黄金矿企与油轮/防务避险配置情绪；5%以上美债无风险利率继续对全球长久期成长资产及新兴市场外债估值形成中长期约束。",
       "tickers": [
-        { "code": "XAU", "name": "现货黄金", "chg": "+0.62%", "dir": "up" },
-        { "code": "WTI", "name": "WTI原油", "chg": "-0.44%", "dir": "down" },
-        { "code": "US10Y", "name": "10Y美债利率", "chg": "+1.8bp", "dir": "up" }
+        {
+          "code": "XAU",
+          "name": "现货黄金",
+          "chg": "+0.62%",
+          "dir": "up"
+        },
+        {
+          "code": "WTI",
+          "name": "WTI原油",
+          "chg": "-0.44%",
+          "dir": "down"
+        },
+        {
+          "code": "US10Y",
+          "name": "10Y美债利率",
+          "chg": "+1.8bp",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -399,7 +494,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "宏观地缘",
       "marketLabel": "全球日历 · 圣诞休市",
       "isHot": false,
-      "time": "2026-12-25 08:00 BJT",
+      "time": "2026-12-25",
       "sourceShort": "Nasdaq / 东财 / QZ",
       "originalSource": "NYSE/Nasdaq 交易日历 / 东方财富 / Quartz",
       "sourceUrl": "https://www.nasdaq.com/",
@@ -415,9 +510,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "提示投资者今日留意北向/港股通缺失下的A股存量博弈与题材脉冲波动，同时谨防下周一（12-28）全球复市消化特朗普签署芯片法案引发的跳空风险。",
       "tickers": [
-        { "code": "SPX", "name": "标普 500", "chg": "+0.71%", "dir": "up" },
-        { "code": "DJI", "name": "道琼斯工业", "chg": "+0.86%", "dir": "up" },
-        { "code": "IXIC", "name": "纳斯达克", "chg": "+0.63%", "dir": "up" }
+        {
+          "code": "SPX",
+          "name": "标普 500",
+          "chg": "+0.71%",
+          "dir": "up"
+        },
+        {
+          "code": "DJI",
+          "name": "道琼斯工业",
+          "chg": "+0.86%",
+          "dir": "up"
+        },
+        {
+          "code": "IXIC",
+          "name": "纳斯达克",
+          "chg": "+0.63%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -426,7 +536,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "A股主线 · 人形机器人",
       "isHot": true,
-      "time": "2026-12-24 15:30 BJT",
+      "time": "2026-12-24 收盘",
       "sourceShort": "证券时报 / 东财 / 凤凰",
       "originalSource": "证券时报 / 东方财富 / 凤凰财经 / 搜狐财经",
       "sourceUrl": "https://www.stcn.com/",
@@ -443,9 +553,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "短期高潮后今日大概率出现分化与去伪存真，建议重点跟踪具备量产订单兑现能力的丝杠、谐波减速器、六维力传感器、灵巧手电机及本体核心龙头，警惕纯蹭概念跟风股冲高回落。",
       "tickers": [
-        { "code": "688836.SH", "name": "宇树科技", "chg": "+8.27%", "dir": "up" },
-        { "code": "688017.SH", "name": "绿的谐波", "chg": "+13.66%", "dir": "up" },
-        { "code": "000688", "name": "科创 50", "chg": "+1.35%", "dir": "up" }
+        {
+          "code": "688836.SH",
+          "name": "宇树科技",
+          "chg": "+8.27%",
+          "dir": "up"
+        },
+        {
+          "code": "688017.SH",
+          "name": "绿的谐波",
+          "chg": "+13.66%",
+          "dir": "up"
+        },
+        {
+          "code": "000688",
+          "name": "科创 50",
+          "chg": "+1.35%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -454,7 +579,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "中国AI · 智能体洗牌",
       "isHot": true,
-      "time": "2026-12-24 14:10 BJT",
+      "time": "2026-12-24",
       "sourceShort": "36氪 / 澎湃 / 虎嗅",
       "originalSource": "腾讯/百度官方公告 / 36氪 / 澎湃新闻 / 虎嗅",
       "sourceUrl": "https://36kr.com/",
@@ -472,8 +597,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利好已经验证高黏性与付费率的AI办公/ERP/营销数字人龙头，警示缺乏独立商业化路径的中小纯套壳Agent创业公司出清风险。",
       "tickers": [
-        { "code": "MSFT.US", "name": "微软", "chg": "+1.43%", "dir": "up" },
-        { "code": "META.US", "name": "Meta", "chg": "+0.91%", "dir": "up" }
+        {
+          "code": "MSFT.US",
+          "name": "微软",
+          "chg": "+1.43%",
+          "dir": "up"
+        },
+        {
+          "code": "META.US",
+          "name": "Meta",
+          "chg": "+0.91%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -482,7 +617,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "中国医药 · 医保商保双轨",
       "isHot": false,
-      "time": "2026-12-24 13:20 BJT",
+      "time": "2026-12-24",
       "sourceShort": "东财 / 凤凰财经",
       "originalSource": "国家医保局吹风会 / 东方财富 / 中国网",
       "sourceUrl": "https://www.eastmoney.com/",
@@ -498,7 +633,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利好具备源头创新能力与临床急需管线的国产Biotech、Pharma龙头及“双通道”专业药房连锁企业，2027年一季度起相关新药医院端处方增速有望显著抬升。",
       "tickers": [
-        { "code": "000300", "name": "沪深 300", "chg": "0.00%", "dir": "up" }
+        {
+          "code": "000300",
+          "name": "沪深 300",
+          "chg": "0.00%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -507,7 +647,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "海外AI硬件 · 隐私监管",
       "isHot": false,
-      "time": "2026-12-24 22:15 BJT",
+      "time": "2026-12-24",
       "sourceShort": "CNN / MacRumors / PBS",
       "originalSource": "阿姆斯特丹地方法院裁决 / CNN / MacRumors / Engadget",
       "sourceUrl": "https://www.cnn.com/",
@@ -523,8 +663,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "短线引发欧美可穿戴AI眼镜供应链对合规风险的重新评估；未来全球智能眼镜若想打开欧洲市场，或被迫加强物理快门遮挡、更高亮度提示灯以及端侧本地脱敏处理芯片投入。",
       "tickers": [
-        { "code": "META.US", "name": "Meta", "chg": "+0.91%", "dir": "up" },
-        { "code": "AAPL.US", "name": "苹果", "chg": "+0.95%", "dir": "up" }
+        {
+          "code": "META.US",
+          "name": "Meta",
+          "chg": "+0.91%",
+          "dir": "up"
+        },
+        {
+          "code": "AAPL.US",
+          "name": "苹果",
+          "chg": "+0.95%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -533,7 +683,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "全球前沿 · 具身智能训练",
       "isHot": false,
-      "time": "2026-12-24 14:40 BJT",
+      "time": "2026-12-24",
       "sourceShort": "Figure / 界面 / OFweek",
       "originalSource": "Figure AI 官方博客 / 界面新闻 / 21世纪经济报道",
       "sourceUrl": "https://www.figure.ai/",
@@ -550,9 +700,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "极大抬高工业级与家庭级数据采集硬件（高帧率视觉模组、高精度力觉触觉传感器、低延迟无线通讯芯片及边缘推理模组）的长期用量预期。",
       "tickers": [
-        { "code": "688836.SH", "name": "宇树科技", "chg": "+8.27%", "dir": "up" },
-        { "code": "688017.SH", "name": "绿的谐波", "chg": "+13.66%", "dir": "up" },
-        { "code": "NVDA.US", "name": "英伟达", "chg": "+0.72%", "dir": "up" }
+        {
+          "code": "688836.SH",
+          "name": "宇树科技",
+          "chg": "+8.27%",
+          "dir": "up"
+        },
+        {
+          "code": "688017.SH",
+          "name": "绿的谐波",
+          "chg": "+13.66%",
+          "dir": "up"
+        },
+        {
+          "code": "NVDA.US",
+          "name": "英伟达",
+          "chg": "+0.72%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -561,7 +726,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "国防军工 · 航空出海",
       "isHot": false,
-      "time": "2026-12-24 20:00 BJT",
+      "time": "2026-12-24",
       "sourceShort": "科技日报 / 联合早报",
       "originalSource": "孟加拉国ISPR / 科技日报 / 联合早报 / IT之家",
       "sourceUrl": "https://www.stdaily.com/",
@@ -577,7 +742,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "中长期显著提升中国军贸航空主机厂、航空发动机、机载相控阵雷达、航电火控及配套导弹产业链的海外订单盈利弹性与估值重塑空间。",
       "tickers": [
-        { "code": "000300", "name": "沪深 300", "chg": "0.00%", "dir": "up" }
+        {
+          "code": "000300",
+          "name": "沪深 300",
+          "chg": "0.00%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -586,7 +756,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "中国航天 · 卫星组网",
       "isHot": false,
-      "time": "2026-12-24 23:05 BJT",
+      "time": "2026-12-24 22:27 BJT",
       "sourceShort": "观察者网 / 中新网",
       "originalSource": "中国航天发射通报 / 观察者网 / 中国新闻网",
       "sourceUrl": "https://www.guancha.cn/",
@@ -602,7 +772,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利好卫星制造总装、电磁环境监测载荷、星载高速处理芯片及高可靠宇航级元器件供应商景气延续。",
       "tickers": [
-        { "code": "000688", "name": "科创 50", "chg": "+1.35%", "dir": "up" }
+        {
+          "code": "000688",
+          "name": "科创 50",
+          "chg": "+1.35%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -611,7 +786,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "中国科技地产 · 大厂资本开支",
       "isHot": false,
-      "time": "2026-12-24 12:30 BJT",
+      "time": "2026-12-24",
       "sourceShort": "36氪 / 搜狐 / 中关村",
       "originalSource": "上海土地交易市场 / 36氪 / 搜狐科技",
       "sourceUrl": "https://36kr.com/",
@@ -627,7 +802,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "对一线城市核心科技商务区（徐汇滨江、杨浦滨江等）商业办公租售与AI产业集聚产生积极示范效应，利好相关绿色智慧园区建设与运维服务商。",
       "tickers": [
-        { "code": "000300", "name": "沪深 300", "chg": "0.00%", "dir": "up" }
+        {
+          "code": "000300",
+          "name": "沪深 300",
+          "chg": "0.00%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -636,7 +816,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "行业趋势",
       "marketLabel": "A股策略 · 地量结构行情",
       "isHot": false,
-      "time": "2026-12-24 15:45 BJT",
+      "time": "2026-12-24 收盘",
       "sourceShort": "21世纪经济 / 凤凰 / 中经网",
       "originalSource": "21世纪经济报道 / 中国经济网 / 凤凰财经 / 淘股吧复盘",
       "sourceUrl": "https://www.21jingji.com/",
@@ -653,9 +833,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "操作层建议防范机器人情绪高潮后的次日剧烈分化，保持核心自主可控半导体/光刻设备与具确定性业绩的机器人龙头均衡配置。",
       "tickers": [
-        { "code": "000688", "name": "科创 50", "chg": "+1.35%", "dir": "up" },
-        { "code": "399006", "name": "创业板指", "chg": "+0.48%", "dir": "up" },
-        { "code": "000001", "name": "上证指数", "chg": "+0.14%", "dir": "up" }
+        {
+          "code": "000688",
+          "name": "科创 50",
+          "chg": "+1.35%",
+          "dir": "up"
+        },
+        {
+          "code": "399006",
+          "name": "创业板指",
+          "chg": "+0.48%",
+          "dir": "up"
+        },
+        {
+          "code": "000001",
+          "name": "上证指数",
+          "chg": "+0.14%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -664,7 +859,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股龙头 · 人形机器人",
       "isHot": true,
-      "time": "2026-12-24 15:10 BJT",
+      "time": "2026-12-24 收盘",
       "sourceShort": "东财 / 凤凰 / 搜狐",
       "originalSource": "上交所行情 / 东方财富 / 凤凰财经",
       "sourceUrl": "https://www.eastmoney.com/",
@@ -680,8 +875,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "若宇树等本体厂商在2027年一季度披露更高频率的工业采购订单，减速器、丝杠及传感器龙头业绩估值有望迎戴维斯双击；短期大幅连涨后需防追高波动。",
       "tickers": [
-        { "code": "688836.SH", "name": "宇树科技", "chg": "+8.27%", "dir": "up" },
-        { "code": "688017.SH", "name": "绿的谐波", "chg": "+13.66%", "dir": "up" }
+        {
+          "code": "688836.SH",
+          "name": "宇树科技",
+          "chg": "+8.27%",
+          "dir": "up"
+        },
+        {
+          "code": "688017.SH",
+          "name": "绿的谐波",
+          "chg": "+13.66%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -690,7 +895,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "美股科技 · 平安夜半日市",
       "isHot": false,
-      "time": "2026-12-25 02:15 BJT",
+      "time": "2026-12-25 02:00 BJT",
       "sourceShort": "Motley Fool / StockAnalysis",
       "originalSource": "Motley Fool / StockAnalysis / Kalkine / Cryptonomist",
       "sourceUrl": "https://stockanalysis.com/",
@@ -706,10 +911,30 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "关注12月28日（下周一）美股圣诞节后复市时，完整交易量下华尔街机构如何重估特朗普签署出口管制法案对英伟达、AMD与博通2027年收入指引的边际影响。",
       "tickers": [
-        { "code": "MSFT.US", "name": "微软", "chg": "+1.43%", "dir": "up" },
-        { "code": "AAPL.US", "name": "苹果", "chg": "+0.95%", "dir": "up" },
-        { "code": "NVDA.US", "name": "英伟达", "chg": "+0.72%", "dir": "up" },
-        { "code": "AVGO.US", "name": "博通", "chg": "-0.32%", "dir": "down" }
+        {
+          "code": "MSFT.US",
+          "name": "微软",
+          "chg": "+1.43%",
+          "dir": "up"
+        },
+        {
+          "code": "AAPL.US",
+          "name": "苹果",
+          "chg": "+0.95%",
+          "dir": "up"
+        },
+        {
+          "code": "NVDA.US",
+          "name": "英伟达",
+          "chg": "+0.72%",
+          "dir": "up"
+        },
+        {
+          "code": "AVGO.US",
+          "name": "博通",
+          "chg": "-0.32%",
+          "dir": "down"
+        }
       ]
     },
     {
@@ -718,7 +943,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "中概股 · HXC 领涨美股",
       "isHot": false,
-      "time": "2026-12-25 02:25 BJT",
+      "time": "2026-12-25 02:00 BJT",
       "sourceShort": "财联社 / 富途 / Investing",
       "originalSource": "财联社 / 富途资讯 / Investing.com / 搜狐财经",
       "sourceUrl": "https://www.cls.cn/",
@@ -734,9 +959,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "由于今日港股圣诞休市、港股通暂停，中概普涨红利预计将在今日A股互联网内容/汽车消费映射标的中先行体现，并于下周一（12-28）港股复市时进一步验证。",
       "tickers": [
-        { "code": "HXC", "name": "纳指金龙", "chg": "+2.03%", "dir": "up" },
-        { "code": "BABA.US", "name": "阿里巴巴", "chg": "+0.28%", "dir": "up" },
-        { "code": "PDD.US", "name": "拼多多", "chg": "+0.30%", "dir": "up" }
+        {
+          "code": "HXC",
+          "name": "纳指金龙",
+          "chg": "+2.03%",
+          "dir": "up"
+        },
+        {
+          "code": "BABA.US",
+          "name": "阿里巴巴",
+          "chg": "+0.28%",
+          "dir": "up"
+        },
+        {
+          "code": "PDD.US",
+          "name": "拼多多",
+          "chg": "+0.30%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -745,7 +985,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股公告 · 海外矿业并购",
       "isHot": true,
-      "time": "2026-12-24 20:10 BJT",
+      "time": "2026-12-24 晚间公告",
       "sourceShort": "财联社 / 东财公告",
       "originalSource": "华友钴业上交所公告 / 财联社 / 东方财富",
       "sourceUrl": "https://www.cls.cn/",
@@ -761,7 +1001,12 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "中长期强化华友在锡、锂、钽关键矿产及欧洲本地化合规供应链中的资源护城河；但短期高溢价现金支出与跨境审批不确定性或令股价承压博弈。",
       "tickers": [
-        { "code": "603799.SH", "name": "华友钴业", "chg": "-0.72%", "dir": "down" }
+        {
+          "code": "603799.SH",
+          "name": "华友钴业",
+          "chg": "-0.72%",
+          "dir": "down"
+        }
       ]
     },
     {
@@ -770,7 +1015,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股公告 · 重组复牌",
       "isHot": false,
-      "time": "2026-12-24 20:30 BJT",
+      "time": "2026-12-24 晚间公告",
       "sourceShort": "东财 / 网易财经",
       "originalSource": "深交所公告 / 东方财富 / 网易财经",
       "sourceUrl": "https://www.eastmoney.com/",
@@ -787,8 +1032,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "珂玛科技横向补强直接契合国产半导体设备零部件自主替代浪潮，复牌后有望成为芯片产业链情绪标杆；蓝帆医疗新实控人后续医疗耗材及心脑血管资产赋能待观察。",
       "tickers": [
-        { "code": "301611.SZ", "name": "珂玛科技", "chg": "今复牌", "dir": "up" },
-        { "code": "002382.SZ", "name": "蓝帆医疗", "chg": "今复牌", "dir": "up" }
+        {
+          "code": "301611.SZ",
+          "name": "珂玛科技",
+          "chg": "今复牌",
+          "dir": "up"
+        },
+        {
+          "code": "002382.SZ",
+          "name": "蓝帆医疗",
+          "chg": "今复牌",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -797,7 +1052,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股公告 · 订单与扩产",
       "isHot": false,
-      "time": "2026-12-24 19:50 BJT",
+      "time": "2026-12-24 晚间公告",
       "sourceShort": "东财 / 网易财经",
       "originalSource": "深交所/上交所公告 / 东方财富",
       "sourceUrl": "https://www.eastmoney.com/",
@@ -814,8 +1069,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "大额实证订单有助于对冲市场对科技硬件“只靠概念无兑现”的担忧，强化OLED设备材料国产化及国内光通信产能扩张主线。",
       "tickers": [
-        { "code": "001267.SZ", "name": "汇绿生态", "chg": "扩产公告", "dir": "up" },
-        { "code": "688378.SH", "name": "奥来德", "chg": "5.76亿合同", "dir": "up" }
+        {
+          "code": "001267.SZ",
+          "name": "汇绿生态",
+          "chg": "扩产公告",
+          "dir": "up"
+        },
+        {
+          "code": "688378.SH",
+          "name": "奥来德",
+          "chg": "5.76亿合同",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -824,7 +1089,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股公告 · 回购增持",
       "isHot": false,
-      "time": "2026-12-24 19:00 BJT",
+      "time": "2026-12-24 晚间公告",
       "sourceShort": "财中社 / 网易财经",
       "originalSource": "深交所/上交所公告 / 财中社 / 网易财经",
       "sourceUrl": "https://www.caizhongshe.cn/",
@@ -840,8 +1105,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "持续的真金白银回购增持对中小盘估值下沿与绿电央企股价形成温和托底，与昨日盘中宽基护盘形成共振。",
       "tickers": [
-        { "code": "301322.SZ", "name": "绿通科技", "chg": "回购提议", "dir": "up" },
-        { "code": "000875.SZ", "name": "电投绿能", "chg": "股东增持", "dir": "up" }
+        {
+          "code": "301322.SZ",
+          "name": "绿通科技",
+          "chg": "回购提议",
+          "dir": "up"
+        },
+        {
+          "code": "000875.SZ",
+          "name": "电投绿能",
+          "chg": "股东增持",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -850,7 +1125,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股公告 · 产业并购与定增",
       "isHot": false,
-      "time": "2026-12-24 20:45 BJT",
+      "time": "2026-12-24 晚间公告",
       "sourceShort": "东财 / 同花顺 / 证券之星",
       "originalSource": "深交所公告 / 东方财富 / 证券之星",
       "sourceUrl": "https://www.eastmoney.com/",
@@ -867,8 +1142,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利好央企资产专业化整合预期与特种改性塑料、弹性体新材料切入人形机器人柔性皮肤及包覆件的新需求逻辑。",
       "tickers": [
-        { "code": "002838.SZ", "name": "道恩股份", "chg": "+2.75%", "dir": "up" },
-        { "code": "000930.SZ", "name": "中粮科技", "chg": "现金收购", "dir": "up" }
+        {
+          "code": "002838.SZ",
+          "name": "道恩股份",
+          "chg": "+2.75%",
+          "dir": "up"
+        },
+        {
+          "code": "000930.SZ",
+          "name": "中粮科技",
+          "chg": "现金收购",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -877,7 +1162,7 @@ window.DAILY_BRIEFING_DATA = {
       "tierName": "个股消息",
       "marketLabel": "A股风控 · 退市警报",
       "isHot": false,
-      "time": "2026-12-24 21:10 BJT",
+      "time": "2026-12-24 晚间公告",
       "sourceShort": "新浪 / 凤凰 / 网易",
       "originalSource": "深交所公告 / 新浪财经 / 凤凰财经",
       "sourceUrl": "https://finance.sina.com.cn/",
@@ -894,8 +1179,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "警示年末严防连续跌破1元、总市值逼近5亿元的尾部壳股踩雷风险，避免参与所谓“博弈地天板”的纯投机击鼓传花。",
       "tickers": [
-        { "code": "000838.SZ", "name": "*ST发展", "chg": "退市预警", "dir": "down" },
-        { "code": "000826.SZ", "name": "*ST启环", "chg": "退市预警", "dir": "down" }
+        {
+          "code": "000838.SZ",
+          "name": "*ST发展",
+          "chg": "退市预警",
+          "dir": "down"
+        },
+        {
+          "code": "000826.SZ",
+          "name": "*ST启环",
+          "chg": "退市预警",
+          "dir": "down"
+        }
       ]
     },
     {
@@ -905,7 +1200,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "国际安全 · 东欧战局",
       "weight": 96,
       "weightNote": "涉及全球头号地缘冲突的首个圣诞停火实际执行成色，直接影响欧洲冬季安全、能源风险与2027年初停战谈判前景。",
-      "time": "2026-12-25 02:30 BJT",
+      "time": "2026-12-24 隔夜",
       "sourceShort": "Time / AA / The Guardian",
       "originalSource": "Time / Anadolu Agency / The Guardian / CNN",
       "sourceUrl": "https://www.theguardian.com/",
@@ -921,7 +1216,12 @@ window.DAILY_BRIEFING_DATA = {
         "CNN与卫报报道指出，就在停火钟声敲响前的12月23日，俄军猛烈空袭造成包括基辅在内多地近20人遇难、能源基础设施再遭重创。各方高度关注26日零时本轮停火到期后，12月31日至2027年1月2日第二轮新年停火能否顺利接续。"
       ],
       "impact": "如果未来两轮节日停火均能维持较高克制，有望显著改善2027年一季度欧洲能源供应链与黑海粮食通道预期，并为实质性和谈铺路。",
-      "tags": ["俄乌局势", "圣诞停火", "国际安全", "能源"]
+      "tags": [
+        "俄乌局势",
+        "圣诞停火",
+        "国际安全",
+        "能源"
+      ]
     },
     {
       "id": "news-02",
@@ -930,7 +1230,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "南亚突发 · 恐怖袭击",
       "weight": 94,
       "weightNote": "高伤亡自杀式恐袭发生于巴阿跨境空袭次日，叠加新华社与多家外媒头条报道，南亚安全局势骤然升级。",
-      "time": "2026-12-24 22:00 BJT",
+      "time": "2026-12-24",
       "sourceShort": "新华社 / Courthouse News",
       "originalSource": "新华社 / Courthouse News Service / 半岛电视台",
       "sourceUrl": "https://www.news.cn/",
@@ -945,7 +1245,12 @@ window.DAILY_BRIEFING_DATA = {
         "尤为令外界担忧的是，该恐袭发生于巴阿双方23日刚爆发跨境空袭与报复打击次日；巴方同日坚决否认阿富汗关于“报复空袭命中巴情报设施”的说法，边境安全警戒已全面升级。"
       ],
       "impact": "进一步推高巴基斯坦西北部与中巴经济走廊北段安全风险等级，后续需密切关注巴方是否发动新一轮越境清剿行动及中阿巴外交斡旋动向。",
-      "tags": ["巴基斯坦", "恐袭事件", "南亚安全", "反恐"]
+      "tags": [
+        "巴基斯坦",
+        "恐袭事件",
+        "南亚安全",
+        "反恐"
+      ]
     },
     {
       "id": "news-03",
@@ -954,7 +1259,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中日外交 · 司法判决",
       "weight": 92,
       "weightNote": "涉及现役日本自卫队官员持刀闯使馆的罕见恶性事件一审判决仅判缓刑，引发中国外交部与驻日使馆双重严正交涉。",
-      "time": "2026-12-24 18:10 BJT",
+      "time": "2026-12-24",
       "sourceShort": "新华社 / 央视 / 驻日使馆",
       "originalSource": "新华社 / 央视新闻 / 中国驻日本大使馆声明",
       "sourceUrl": "https://www.news.cn/",
@@ -969,7 +1274,12 @@ window.DAILY_BRIEFING_DATA = {
         "判决落地后，中国外交部发言人及中国驻日使馆同日发表严正声明，表达强烈不满并向日方提出严正交涉。中方指出，现役军官持刀侵闯使馆并实施恐怖威胁在国际上罕见，严重违反《维也纳外交关系公约》；日方判决避重就轻、敷衍了事，变相姑息纵容极端暴力思想，暴露出日本右翼势力猖獗及自卫队失管失教深层隐患。"
       ],
       "impact": "短期进一步压缩中日高层政治回暖空间，建议赴日商旅与侨胞留意年末安保动态；需持续观察日方司法与防卫省后续问责动作。",
-      "tags": ["中日关系", "外交交涉", "驻日使馆", "维也纳公约"]
+      "tags": [
+        "中日关系",
+        "外交交涉",
+        "驻日使馆",
+        "维也纳公约"
+      ]
     },
     {
       "id": "news-04",
@@ -978,7 +1288,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "南亚防务 · 装备外交",
       "weight": 90,
       "weightNote": "孟加拉国官方高调签约20架歼-10CE并引发南亚与中文互联网全网刷屏，成为中国高端航空外贸标志性事件。",
-      "time": "2026-12-24 19:00 BJT",
+      "time": "2026-12-24",
       "sourceShort": "联合早报 / 科技日报",
       "originalSource": "孟加拉国ISPR / 联合早报 / 科技日报 / 凤凰军事",
       "sourceUrl": "https://www.zaobao.com.sg/",
@@ -993,7 +1303,12 @@ window.DAILY_BRIEFING_DATA = {
         "随着继巴基斯坦、乌兹别克斯坦后第三个海外用户正式签约，中国先进战机的实战口碑、雷达航电体系及性价比优势在南亚与中亚防务市场获得进一步验证。"
       ],
       "impact": "引发印度及南亚防务圈高度关注，预计未来几年区域空军现代化军备采购竞争与联合演训将趋于活跃。",
-      "tags": ["孟加拉国", "歼-10CE", "防务合作", "航空军贸"]
+      "tags": [
+        "孟加拉国",
+        "歼-10CE",
+        "防务合作",
+        "航空军贸"
+      ]
     },
     {
       "id": "news-05",
@@ -1002,7 +1317,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中东安全 · 多线博弈",
       "weight": 88,
       "weightNote": "同时牵涉沙特防空拦截、以色列安全内阁涉伊动向与黎巴嫩真主党动态，中东外溢风险再度走高。",
-      "time": "2026-12-24 23:40 BJT",
+      "time": "2026-12-24 隔夜",
       "sourceShort": "央视 / ISW / AA",
       "originalSource": "央视新闻 / 战争研究所(ISW) / 土耳其阿纳多卢通讯社",
       "sourceUrl": "https://www.cctv.com/",
@@ -1016,7 +1331,12 @@ window.DAILY_BRIEFING_DATA = {
         "据央视新闻报道，以色列新任总理埃森科特于12月24日紧急召开安全内阁会议，围绕伊朗境内潜在目标展开评估并筹划协同美方施压的军事预案。而在黎巴嫩国内，迫于此前骚乱引发的强烈舆论反弹与政治压力，真主党宣布暂时中止国内抗议活动48小时。"
       ],
       "impact": "持续支撑黄金避险买盘与全球航运/保险费率高位韧性，需警惕元旦假期前后中东突发军事打击引发油价跳涨。",
-      "tags": ["中东局势", "沙特", "以色列", "伊朗"]
+      "tags": [
+        "中东局势",
+        "沙特",
+        "以色列",
+        "伊朗"
+      ]
     },
     {
       "id": "news-06",
@@ -1025,7 +1345,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中国民生 · 粮食安全",
       "weight": 86,
       "weightNote": "关乎14亿人口底线民生的国家级年度硬指标，获央视与新华社重点播报。",
-      "time": "2026-12-24 19:30 BJT",
+      "time": "2026-12-24",
       "sourceShort": "央视新闻 / 新华社",
       "originalSource": "央视新闻 / 新华社 / 国家粮食和物资储备局",
       "sourceUrl": "https://www.cctv.com/",
@@ -1039,7 +1359,12 @@ window.DAILY_BRIEFING_DATA = {
         "报道指出，继过去两年跨越台阶后，今年我国粮食再获丰收，全年总产量连续第三年稳定站上1.4万亿斤以上高位，筑牢了端牢“中国饭碗”的安全根基。与此同时，面对新一轮强冷空气（寒潮）南下影响中东部大部地区，农业农村部等有关部门正加紧部署冬季麦菜防冻与节日果蔬保供稳价工作。"
       ],
       "impact": "显著降低国内输入型农产品通胀风险，为中国央行保持适度宽松货币政策及稳住居民生活成本提供坚实缓冲。",
-      "tags": ["粮食安全", "民生保障", "宏观压舱", "农业"]
+      "tags": [
+        "粮食安全",
+        "民生保障",
+        "宏观压舱",
+        "农业"
+      ]
     },
     {
       "id": "news-07",
@@ -1048,7 +1373,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "东北亚外交 · 科技制裁",
       "weight": 83,
       "weightNote": "涉及俄日高科技反制升级，点名无人机、AI、机器人及卫星定位高管，凸显全球科技阵营对抗常态化。",
-      "time": "2026-12-24 21:00 BJT",
+      "time": "2026-12-24",
       "sourceShort": "央视新闻 / 俄外交部",
       "originalSource": "俄罗斯外交部声明 / 央视新闻",
       "sourceUrl": "https://www.cctv.com/",
@@ -1062,7 +1387,11 @@ window.DAILY_BRIEFING_DATA = {
         "与以往仅针对政界人士的名单不同，此次俄方制裁重点瞄准了涉及无人机研发、人工智能、工业/特种机器人以及卫星定位导航等高科技企业的决策与技术高管，显示双方制裁博弈正愈发强调“军民两用高技术链条切断”。"
       ],
       "impact": "进一步切断俄日之间残留的技术合作与工业自动化设备渠道，东北亚地缘与产业供应链割裂程度加深。",
-      "tags": ["俄日关系", "科技制裁", "外交反制"]
+      "tags": [
+        "俄日关系",
+        "科技制裁",
+        "外交反制"
+      ]
     },
     {
       "id": "news-08",
@@ -1071,7 +1400,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "欧美民生 · 天气与宗教",
       "weight": 80,
       "weightNote": "横跨全美的强风暴在平安夜致逾25万户断电与航班大乱，叠加教宗利奥十四世圣诞夜弥撒发声，成为欧美圣诞头条。",
-      "time": "2026-12-25 06:30 BJT",
+      "time": "2026-12-24 隔夜",
       "sourceShort": "CNN / Al Jazeera / CBC",
       "originalSource": "CNN / Al Jazeera / CBC / 印度教徒报",
       "sourceUrl": "https://www.aljazeera.com/",
@@ -1085,7 +1414,12 @@ window.DAILY_BRIEFING_DATA = {
         "同日深夜，在梵蒂冈圣彼得大教堂，教宗利奥十四世主持其任内第二场圣诞子夜弥撒，向现场数千名信众及全球发表布道。他将当今错综复杂的国际冲突与“纠缠的丝线”比作上世纪60年代冷战高峰期，敦促全球领导人与民众在慈善、谦逊与相互扶持中弥合分裂、珍视人类共同尊严。"
       ],
       "impact": "短线或影响北美圣诞末端包裹履约与东北部公用事业抢修支出；全球对2027年多边和平斡旋机制的呼声持续升温。",
-      "tags": ["美国风暴", "断电", "教宗利奥十四世", "圣诞夜"]
+      "tags": [
+        "美国风暴",
+        "断电",
+        "教宗利奥十四世",
+        "圣诞夜"
+      ]
     },
     {
       "id": "news-09",
@@ -1094,7 +1428,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "英阿外交 · 领土争议",
       "weight": 77,
       "weightNote": "阿根廷总统米莱借特朗普关系喊话“和平收回马岛”引发英国首相公开回击，在Reddit r/worldnews及欧美主流媒体引爆激辩。",
-      "time": "2026-12-24 20:15 BJT",
+      "time": "2026-12-24",
       "sourceShort": "ITV / The Independent",
       "originalSource": "ITV News / The Independent / Express",
       "sourceUrl": "https://www.the-independent.com/",
@@ -1109,7 +1443,12 @@ window.DAILY_BRIEFING_DATA = {
         "英国首相安迪·伯纳姆（Andy Burnham）随后借圣诞致辞向福克兰群岛居民发出坚定保证，强调只要岛民愿意留在英国，他们将永远获得英国政府“毫无保留的全力支持”，并驳斥任何改变主权现状的企图。"
       ],
       "impact": "引发欧美舆论关注特朗普政府是否会在大西洋两岸盟友议题上作出澄清，短期对英阿经贸与南大西洋防务姿态产生轻微政治噪音。",
-      "tags": ["阿根廷", "英国", "马岛争议", "外交"]
+      "tags": [
+        "阿根廷",
+        "英国",
+        "马岛争议",
+        "外交"
+      ]
     },
     {
       "id": "soc-01",
@@ -1118,7 +1457,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中外双圈共振 · AI隐私红线",
       "weight": 95,
       "weightNote": "横跨 Reddit r/technology、r/europe、X 与知乎/B站四平台热议，直击智能眼镜隐蔽偷拍与AI擅自采集训练的全球公众底线。",
-      "time": "2026-12-24 23:00 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "Reddit / X / 知乎",
       "originalSource": "Reddit r/technology / X / 知乎热榜 / B站热搜",
       "sourceUrl": "https://www.reddit.com/",
@@ -1133,7 +1472,12 @@ window.DAILY_BRIEFING_DATA = {
         "国内知乎答主与B站UP主则迅速联想到正火热发布的各类国产轻量化AI拍摄眼镜，指出尽管国内用户对科技新品容忍度略高，但“指示灯贴纸遮挡”“无提示录音转写”及地铁/浴场/校园等敏感场景合规界定，已成为2027年整个AI硬件出海与内销必须补齐的必修课。"
       ],
       "impact": "预示国内外智能穿戴品牌下一代产品将把“物理防偷拍硬件开关+显眼录制提示+本地隐私脱敏”从加分项升级为标配准入门槛。",
-      "platforms": ["Reddit", "X", "知乎热榜", "B站热搜"]
+      "platforms": [
+        "Reddit",
+        "X",
+        "知乎热榜",
+        "B站热搜"
+      ]
     },
     {
       "id": "soc-02",
@@ -1158,7 +1502,12 @@ window.DAILY_BRIEFING_DATA = {
         "该事件在小红书、微博与知乎年轻职场人群中形成极高穿透力：尽管网友普遍反映相关敏感帖文在部分平台一度遭遇限流或删帖，但“为许艺馨发声”“大厂试用期新人困境”仍通过截图与长文接力持续传播。大量高赞讨论呼吁，高强度企业不能将“抗压文化”异化为默许职场冷暴力的挡箭牌，应将带教质量、新人匿名申诉通道与独立心理干预纳入正式考核红线。"
       ],
       "impact": "事件持续倒逼大型科技与金融企业重新审视应届生试用期导师问责机制、EAP心理援助有效性及职场软暴力内部合规审查。",
-      "platforms": ["小红书", "微博", "知乎热榜", "抖音"]
+      "platforms": [
+        "小红书",
+        "微博",
+        "知乎热榜",
+        "抖音"
+      ]
     },
     {
       "id": "soc-03",
@@ -1167,7 +1516,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中文热榜 · 跨年消费出行",
       "weight": 92,
       "weightNote": "油价年内“最后一降”叠加元旦机票跌破2折“白菜价”，小红书“低价机票捡漏攻略”与百度/微博/抖音热榜形成四平台共振，精准命中年末省钱出行刚需。",
-      "time": "2026-12-24 18:30 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "小红书 / 百度热搜 / 微博",
       "originalSource": "小红书 / 百度热搜 / 微博热搜 / 抖音热点 / 人民日报",
       "sourceUrl": "https://www.baidu.com/",
@@ -1182,7 +1531,12 @@ window.DAILY_BRIEFING_DATA = {
         "航空端更显惊喜：据OTA平台报价与小红书网友实测晒单，跨年前后上海、武汉、北京、广州、杭州、南昌往返多条干线出现罕见低价，部分航班低至2折乃至0.7折（如上海飞广州裸票仅约160元、部分航段低至125元，甚至低于高铁票），带动评论区大量打工人临时请年假拼出“超值跨年小长假”。"
       ],
       "impact": "短期利好元旦冰雪旅游、南部海岛避寒、烟花跨年景区及本地餐饮酒店消费活力集中释放，但航司淡季客座率与票价收益仍承压。",
-      "platforms": ["小红书", "百度热搜", "微博热搜", "抖音"]
+      "platforms": [
+        "小红书",
+        "百度热搜",
+        "微博热搜",
+        "抖音"
+      ]
     },
     {
       "id": "soc-04",
@@ -1191,7 +1545,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中文民生 · 选品与医保",
       "weight": 90,
       "weightNote": "胖东来12月24日再发卡蓓诺说明（8年售约1.4亿、不符新选品标准）在小红书引发大规模消费实测复盘，叠加CAR-T降价至28.86万首入医保，横跨小红书/知乎/微博/百度/抖音五平台高共鸣，权重显著上调。",
-      "time": "2026-12-24 14:00 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "小红书 / 知乎 / 东财",
       "originalSource": "小红书 / 知乎热榜 / 微博热搜 / 百度热搜 / 胖东来官方说明",
       "sourceUrl": "https://www.eastmoney.com/",
@@ -1207,7 +1561,13 @@ window.DAILY_BRIEFING_DATA = {
         "新版国家基本医保目录（2027年1月1日执行）同样收获几乎一边倒点赞：曾经令无数家庭绝望的百万元CAR-T细胞疗法瑞基奥仑赛已谈判降至28.86万元/支并首入基本医保，业内测算报销后患者实际自付有望进一步降至约10万元，大量患者家属与医护留言称这是“实打实的民生红利”。"
       ],
       "impact": "持续推高国内实体零售“严选透明溯源”与医疗领域“创新药普惠可及”的公共口碑基线。",
-      "platforms": ["小红书", "知乎热榜", "微博热搜", "百度热搜", "抖音"]
+      "platforms": [
+        "小红书",
+        "知乎热榜",
+        "微博热搜",
+        "百度热搜",
+        "抖音"
+      ]
     },
     {
       "id": "soc-05",
@@ -1216,7 +1576,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中文硬核 · 军事与东北亚",
       "weight": 88,
       "weightNote": "孟加拉国官宣购20架歼-10CE与“朝鲜称武力构成变化进入战备”包揽知乎热榜头部，引发全网防务自豪感与东北亚局势担忧。",
-      "time": "2026-12-24 20:40 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "知乎热榜 / 微博 / 凤凰",
       "originalSource": "知乎热榜 / 微博热搜 / B站热搜 / 百度热搜",
       "sourceUrl": "https://www.ifeng.com/",
@@ -1231,7 +1591,12 @@ window.DAILY_BRIEFING_DATA = {
         "而围绕朝鲜全会公报“武力构成实质性变化”及此前警告日本新版安保三文件，高赞分析指出，这表明朝鲜新型驱逐舰、垂发系统与导弹部队已度过试验期形成实战编制，2027年东北亚安全博弈强度恐明显上行。"
       ],
       "impact": "显著抬高公众与资本市场对国产航空军贸出海及国防信息化装备景气度的关注度。",
-      "platforms": ["知乎热榜", "微博热搜", "B站热搜", "百度热搜"]
+      "platforms": [
+        "知乎热榜",
+        "微博热搜",
+        "B站热搜",
+        "百度热搜"
+      ]
     },
     {
       "id": "soc-06",
@@ -1240,7 +1605,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中文科技 · AI退潮反思",
       "weight": 86,
       "weightNote": "腾讯QClaw停运与百度文心智能体平台倒计时停服同时引爆知乎、B站科技区与微博，戳中开发者与从业者“AI泡沫收敛”痛点。",
-      "time": "2026-12-24 15:20 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "知乎热榜 / 36氪 / 澎湃",
       "originalSource": "知乎热榜 / B站热搜 / 微博热搜 / 虎嗅",
       "sourceUrl": "https://www.huxiu.com/",
@@ -1254,7 +1619,11 @@ window.DAILY_BRIEFING_DATA = {
         "许多曾在平台耗费数月搭建插件、知识库及工作流的中小开发者和自媒体在微博与B站大吐苦水：“平台说整合就整合，迁移成本全由创作者买单，流量分成也没捂热就关门了。”也有资深产品经理理性指出，泛用型自定义智能体留存惨淡、用户仍习惯直接和通用大模型对话，大厂集中砍掉非核心实验产品、聚焦高ROI办公（WorkBuddy）和数字人变现是必经阵痛。"
       ],
       "impact": "推动国内独立AI开发者加速向开源可私有化部署框架（防止单一平台突然停服）及真正收费的B端场景迁移。",
-      "platforms": ["知乎热榜", "B站热搜", "微博热搜"]
+      "platforms": [
+        "知乎热榜",
+        "B站热搜",
+        "微博热搜"
+      ]
     },
     {
       "id": "soc-07",
@@ -1263,7 +1632,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "海外双圈 · 身体数据权与地缘",
       "weight": 82,
       "weightNote": "加州老人怒告“智能膝关节植入体私传数据”引爆Reddit r/all，直击医疗隐私与知情同意底线，按新规排序高于纯娱乐与节日玩梗。",
-      "time": "2026-12-24 22:40 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "Reddit / TechTimes / ITV",
       "originalSource": "Reddit r/all & r/worldnews / TechTimes / X",
       "sourceUrl": "https://www.techtimes.co.uk/",
@@ -1278,7 +1647,11 @@ window.DAILY_BRIEFING_DATA = {
         "同期，r/worldnews 上关于阿根廷总统米莱声称“特朗普将助阿方收回马岛”的帖子同样吵翻天，英国与拉美网民在评论区展开历史与现实国力的激烈交锋。"
       ],
       "impact": "提示智能医疗植入器械制造商及医院务必强化数字化耗材“单独明示知情同意”与数据退出权合规披露，避免引发欧美集团诉讼风暴。",
-      "platforms": ["Reddit", "X", "知乎热榜"]
+      "platforms": [
+        "Reddit",
+        "X",
+        "知乎热榜"
+      ]
     },
     {
       "id": "soc-08",
@@ -1287,7 +1660,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "海外双圈 · 平安夜风貌",
       "weight": 79,
       "weightNote": "欧美平安夜风暴断电 #TravelWoes 叠加“24/25/26”日历梗及“冷月”满月照在 X 与 Reddit 刷屏；按新规适度下调轻松玩梗权重。",
-      "time": "2026-12-25 04:00 BJT",
+      "time": "2026-12-24 隔夜热议",
       "sourceShort": "X / NewsNation / CNN",
       "originalSource": "X 全球趋势 / GetDayTrends / NewsNation / Reddit",
       "sourceUrl": "https://www.newsnationnow.com/",
@@ -1302,7 +1675,11 @@ window.DAILY_BRIEFING_DATA = {
         "与此同时，受困强风暴与25万户大断电的美国旅客则用#TravelWoes实时吐槽航司取消与泥泞高速；而在晴朗地区，海外网友与国内朋友圈同步刷屏三十年一遇平安夜“冷月（Cold Moon）”年度最大满月摄影大片。"
       ],
       "impact": "展现了年末全球社交媒体从高度政治化议题短暂回归节日生活与轻松玩梗的情绪喘息周期。",
-      "platforms": ["X", "Reddit", "抖音"]
+      "platforms": [
+        "X",
+        "Reddit",
+        "抖音"
+      ]
     },
     {
       "id": "soc-09",
@@ -1311,7 +1688,7 @@ window.DAILY_BRIEFING_DATA = {
       "marketLabel": "中文文娱 · 跨年狂欢",
       "weight": 76,
       "weightNote": "B站《2026最美的夜》官宣全阵容霸占B站、微博与抖音热榜，按新规压低纯文娱宣发权重后位列第9。",
-      "time": "2026-12-24 16:45 BJT",
+      "time": "2026-12-24 持续热议",
       "sourceShort": "B站热搜 / 网易 / 搜狐",
       "originalSource": "B站官方 / 微博热搜 / 抖音热点 / 网易娱乐",
       "sourceUrl": "https://news.163.com/",
@@ -1325,7 +1702,11 @@ window.DAILY_BRIEFING_DATA = {
         "名单不仅集结了蔡琴、陶喆、张震岳、周深、筷子兄弟等国民级华语唱将，更重磅邀来美国摇滚天团梦龙乐队（Imagine Dragons）加盟；二次元与电竞板块则亮出《铠甲勇士》特摄情怀舞台及刚刚横扫年度奖项的BLG战队，叠加东方卫视等各家卫视密集官宣压轴嘉宾（如肖战等），年末文娱“跨年晚会大战”彻底进入白热化。"
       ],
       "impact": "直接拉动B站年末社区活跃度与直播品牌赞助热度，带动跨年夜线上社交刷屏与线下观演经济升温。",
-      "platforms": ["B站热搜", "微博热搜", "抖音"]
+      "platforms": [
+        "B站热搜",
+        "微博热搜",
+        "抖音"
+      ]
     }
   ]
 };
