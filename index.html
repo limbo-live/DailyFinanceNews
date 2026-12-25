@@ -1820,7 +1820,7 @@
       const CONTENT_W = CARD_W - INNER_PAD_X * 2;
 
       const tierTitle = TIER_TITLE_MAP[item.tier] || item.tierName || "";
-      const editionStr = [BRIEFING && BRIEFING.editionDate, BRIEFING && BRIEFING.weekday, BRIEFING && BRIEFING.updatedAt].filter(Boolean).join(" · ");
+      const editionStr = `${(BRIEFING && BRIEFING.editionDate) || ""} 简报卡片`.trim();
       const commentaryTitle = item.tier === "social"
         ? "舆论焦点与后续追踪"
         : item.tier === "news"
@@ -2136,22 +2136,7 @@
           y += ch + 18;
         }
 
-        // 页脚水印条
-        if (draw) {
-          ctx.fillStyle = "rgba(18, 19, 23, 0.08)";
-          ctx.fillRect(CONTENT_X, y, CONTENT_W, 1);
-        }
-        y += 16;
-        if (draw) {
-          ctx.font = `500 12px ${FONT_STACK}`;
-          ctx.fillStyle = "#848996";
-          ctx.textBaseline = "middle";
-          ctx.fillText("每日综合与财经早报", CONTENT_X, y + 6);
-          const rightFoot = `${(BRIEFING && BRIEFING.editionDate) || ""} 剪报卡片`.trim();
-          const rfw = ctx.measureText(rightFoot).width;
-          ctx.fillText(rightFoot, CONTENT_X + CONTENT_W - rfw, y + 6);
-        }
-        y += 30 + OUTER_PAD;
+        y += 14 + OUTER_PAD;
         return y;
       }
 
