@@ -1073,6 +1073,81 @@
       gap: 10px;
     }
 
+    /* 卡片预览弹层（移动端长按保存 / 系统分享） */
+    .card-preview-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 26, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 230;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card-preview-overlay.open {
+      display: flex;
+    }
+
+    .card-preview-box {
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      background: var(--paper-bg);
+      border: 1px solid var(--rule-light);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-preview-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--rule-faint);
+      background: var(--card-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .card-preview-tip {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .card-preview-stage {
+      padding: 14px;
+      overflow-y: auto;
+      background: var(--desk-bg);
+      text-align: center;
+    }
+
+    .card-preview-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 6px 22px rgba(18, 19, 23, 0.14);
+      -webkit-touch-callout: default;
+    }
+
+    .card-preview-actions {
+      padding: 11px 16px;
+      border-top: 1px solid var(--rule-faint);
+      background: var(--card-bg);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -1193,10 +1268,32 @@
           <button class="util-btn" id="btnPrevNews">← 上一条</button>
           <button class="util-btn" id="btnNextNews">下一条 →</button>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="util-btn" id="btnDownloadCard">下载卡片</button>
           <button class="util-btn" id="btnCopyNews">复制全文</button>
           <button class="util-btn" id="btnCloseBottom">关闭</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新闻卡片图片预览（移动端长按保存相册 / 系统分享） -->
+  <div class="card-preview-overlay" id="cardPreviewModal" role="dialog" aria-modal="true" aria-label="新闻卡片预览">
+    <div class="card-preview-box">
+      <div class="card-preview-head">
+        <div>
+          <span>新闻卡片已生成</span>
+          <span class="card-preview-tip"> · 长按图片可保存相册</span>
+        </div>
+        <button class="clipping-close" id="cardPreviewCloseBtn" title="关闭">×</button>
+      </div>
+      <div class="card-preview-stage">
+        <img id="cardPreviewImg" alt="每日早报新闻卡片" />
+      </div>
+      <div class="card-preview-actions">
+        <button class="util-btn" id="btnCardNativeShare" style="display:none;">存相册 / 分享</button>
+        <button class="util-btn" id="btnCardDirectDownload">下载图片</button>
+        <button class="util-btn" id="btnCardPreviewDone">关闭</button>
       </div>
     </div>
   </div>
@@ -1647,6 +1744,519 @@
       setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
+    let currentCardBlobUrl = null;
+    let currentCardBlob = null;
+    let currentCardFilename = "daily-briefing-card.png";
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    }
+
+    function stripHtmlText(str) {
+      return String(str || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const noStartRe = /^[，。、；：！？）】》”’%,.!?;:)\]]/;
+      const rawParas = String(text || "").split(/\r?\n/);
+      const out = [];
+      for (const raw of rawParas) {
+        if (!raw) {
+          out.push("");
+          continue;
+        }
+        // 将连续英文/数字/符号作为整体切分，中文逐字切分，兼顾排版紧凑与不断词
+        const tokens = raw.match(/[A-Za-z0-9$¥€£%+\-._/:]+|\s+|./gu) || [];
+        let line = "";
+        for (const tok of tokens) {
+          if (!line && /^\s+$/.test(tok)) continue;
+          const test = line + tok;
+          if (ctx.measureText(test).width <= maxWidth) {
+            line = test;
+          } else if (line && noStartRe.test(tok) && ctx.measureText(test).width <= maxWidth + 14) {
+            line = test;
+          } else {
+            if (line) out.push(line.trimEnd());
+            if (ctx.measureText(tok).width > maxWidth) {
+              let chunk = "";
+              for (const ch of tok) {
+                if (chunk && ctx.measureText(chunk + ch).width > maxWidth) {
+                  out.push(chunk);
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              line = chunk;
+            } else {
+              line = tok.replace(/^\s+/, "");
+            }
+          }
+        }
+        if (line) out.push(line.trimEnd());
+      }
+      return out.length ? out : [""];
+    }
+
+    function renderNewsCardCanvas(item) {
+      const FONT_STACK = '"Times New Roman", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+      const W = 820;
+      const OUTER_PAD = 28;
+      const CARD_X = OUTER_PAD;
+      const CARD_W = W - OUTER_PAD * 2;
+      const INNER_PAD_X = 36;
+      const CONTENT_X = CARD_X + INNER_PAD_X;
+      const CONTENT_W = CARD_W - INNER_PAD_X * 2;
+
+      const tierTitle = TIER_TITLE_MAP[item.tier] || item.tierName || "";
+      const editionStr = [BRIEFING && BRIEFING.editionDate, BRIEFING && BRIEFING.weekday, BRIEFING && BRIEFING.updatedAt].filter(Boolean).join(" · ");
+      const commentaryTitle = item.tier === "social"
+        ? "舆论焦点与后续追踪"
+        : item.tier === "news"
+          ? "事件意义与后续关注"
+          : "市场影响";
+
+      const measureCanvas = document.createElement("canvas");
+      const mctx = measureCanvas.getContext("2d");
+
+      function runLayout(ctx, draw) {
+        let y = OUTER_PAD;
+        const cardTop = y;
+
+        // 顶部报头区（蓝条 + 刊名 + 期数）
+        if (draw) {
+          // 纸底卡片
+          ctx.save();
+          ctx.shadowColor = "rgba(18, 19, 23, 0.08)";
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 8;
+          drawRoundedRectPath(ctx, CARD_X, cardTop, CARD_W, totalH - OUTER_PAD * 2, 14);
+          ctx.fillStyle = "#faf9f5";
+          ctx.fill();
+          ctx.restore();
+
+          drawRoundedRectPath(ctx, CARD_X, cardTop, CARD_W, totalH - OUTER_PAD * 2, 14);
+          ctx.strokeStyle = "rgba(18, 19, 23, 0.11)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // 顶部钴蓝报眉细条（圆角裁剪内）
+          ctx.save();
+          drawRoundedRectPath(ctx, CARD_X, cardTop, CARD_W, totalH - OUTER_PAD * 2, 14);
+          ctx.clip();
+          ctx.fillStyle = "#436fb5";
+          ctx.fillRect(CARD_X, cardTop, CARD_W, 5);
+          ctx.restore();
+        }
+
+        y += 28;
+        if (draw) {
+          ctx.font = `700 18px ${FONT_STACK}`;
+          ctx.fillStyle = "#14161a";
+          ctx.textBaseline = "middle";
+          ctx.fillText("每日综合与财经早报", CONTENT_X, y + 10);
+
+          const titleW = ctx.measureText("每日综合与财经早报").width;
+          ctx.font = `600 11px ${FONT_STACK}`;
+          ctx.fillStyle = "#436fb5";
+          ctx.fillText("DAILY BRIEFING", CONTENT_X + titleW + 10, y + 11);
+
+          if (editionStr) {
+            ctx.font = `500 13px ${FONT_STACK}`;
+            ctx.fillStyle = "#5d616e";
+            const ew = ctx.measureText(editionStr).width;
+            ctx.fillText(editionStr, CONTENT_X + CONTENT_W - ew, y + 10);
+          }
+        }
+        y += 30;
+
+        // 报眉分隔线
+        if (draw) {
+          ctx.fillStyle = "rgba(18, 19, 23, 0.10)";
+          ctx.fillRect(CONTENT_X, y, CONTENT_W, 1);
+        }
+        y += 22;
+
+        // 板块 / 市场 / 权重 / 时间 胶囊行
+        const badges = [];
+        if (tierTitle) badges.push({ text: tierTitle, bg: "rgba(18, 19, 23, 0.055)", fg: "#14161a", bold: true });
+        if (item.marketLabel) badges.push({ text: item.marketLabel, bg: "rgba(67, 111, 181, 0.10)", fg: "#436fb5", bold: true });
+        if (typeof item.weight === "number") {
+          const isHigh = item.weight >= 90;
+          badges.push({
+            text: `综合权重 ${item.weight}/100`,
+            bg: isHigh ? "rgba(180, 112, 34, 0.14)" : "rgba(18, 19, 23, 0.055)",
+            fg: isHigh ? "#8c5218" : "#5d616e",
+            bold: true
+          });
+        } else if (item.isHot) {
+          badges.push({ text: "重点", bg: "rgba(163, 51, 50, 0.11)", fg: "#a33332", bold: true });
+        }
+
+        let bx = CONTENT_X;
+        const badgeH = 26;
+        for (const b of badges) {
+          ctx.font = `${b.bold ? 600 : 500} 12.5px ${FONT_STACK}`;
+          const bw = ctx.measureText(b.text).width + 18;
+          if (bx + bw > CONTENT_X + CONTENT_W) {
+            bx = CONTENT_X;
+            y += badgeH + 8;
+          }
+          if (draw) {
+            drawRoundedRectPath(ctx, bx, y, bw, badgeH, 5);
+            ctx.fillStyle = b.bg;
+            ctx.fill();
+            ctx.fillStyle = b.fg;
+            ctx.textBaseline = "middle";
+            ctx.fillText(b.text, bx + 9, y + badgeH / 2 + 0.5);
+          }
+          bx += bw + 8;
+        }
+        if (item.time) {
+          ctx.font = `500 12.5px ${FONT_STACK}`;
+          const tw = ctx.measureText(item.time).width;
+          if (bx + tw <= CONTENT_X + CONTENT_W) {
+            if (draw) {
+              ctx.fillStyle = "#848996";
+              ctx.textBaseline = "middle";
+              ctx.fillText(item.time, CONTENT_X + CONTENT_W - tw, y + badgeH / 2 + 0.5);
+            }
+          }
+        }
+        y += badgeH + 18;
+
+        // 大标题
+        ctx.font = `700 25px ${FONT_STACK}`;
+        const titleLines = wrapCanvasLines(ctx, item.title || "", CONTENT_W);
+        const titleLH = 36;
+        if (draw) {
+          ctx.fillStyle = "#14161a";
+          ctx.textBaseline = "top";
+          titleLines.forEach((line, idx) => {
+            ctx.fillText(line, CONTENT_X, y + idx * titleLH);
+          });
+        }
+        y += titleLines.length * titleLH + 14;
+
+        // 来源信息条
+        const srcText = `${item.tier === "social" ? "热议平台与出处" : "出处"}：${item.originalSource || item.sourceShort || "综合公开信息"}`;
+        ctx.font = `500 13px ${FONT_STACK}`;
+        const srcLines = wrapCanvasLines(ctx, srcText, CONTENT_W - 24);
+        const srcBoxH = srcLines.length * 20 + 18;
+        if (draw) {
+          drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, srcBoxH, 7);
+          ctx.fillStyle = "rgba(18, 19, 23, 0.028)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(18, 19, 23, 0.075)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = "#5d616e";
+          ctx.textBaseline = "top";
+          srcLines.forEach((line, idx) => {
+            ctx.fillText(line, CONTENT_X + 12, y + 10 + idx * 20);
+          });
+        }
+        y += srcBoxH + 14;
+
+        // 自建权重说明条（新闻 / 社会热点）
+        if (typeof item.weight === "number" && item.weightNote) {
+          const wText = `自建权重 ${item.weight}/100：${item.weightNote}`;
+          ctx.font = `500 13.5px ${FONT_STACK}`;
+          const wLines = wrapCanvasLines(ctx, wText, CONTENT_W - 28);
+          const wBoxH = wLines.length * 22 + 20;
+          if (draw) {
+            drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, wBoxH, 8);
+            ctx.fillStyle = "rgba(180, 112, 34, 0.10)";
+            ctx.fill();
+            ctx.fillStyle = "#6e4214";
+            ctx.textBaseline = "top";
+            wLines.forEach((line, idx) => {
+              ctx.fillText(line, CONTENT_X + 14, y + 11 + idx * 22);
+            });
+          }
+          y += wBoxH + 14;
+        }
+
+        // 核心要点盒
+        if (item.takeaway) {
+          const tkText = `核心要点：${item.takeaway}`;
+          ctx.font = `600 14.5px ${FONT_STACK}`;
+          const tkLines = wrapCanvasLines(ctx, tkText, CONTENT_W - 32);
+          const tkLH = 24;
+          const tkBoxH = tkLines.length * tkLH + 22;
+          if (draw) {
+            drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, tkBoxH, 8);
+            ctx.fillStyle = "rgba(67, 111, 181, 0.07)";
+            ctx.fill();
+            ctx.fillStyle = "#436fb5";
+            drawRoundedRectPath(ctx, CONTENT_X, y, 4, tkBoxH, 2);
+            ctx.fill();
+            ctx.fillStyle = "#14161a";
+            ctx.textBaseline = "top";
+            tkLines.forEach((line, idx) => {
+              ctx.fillText(line, CONTENT_X + 16, y + 12 + idx * tkLH);
+            });
+          }
+          y += tkBoxH + 20;
+        }
+
+        // 正文段落（支持 h4 小标题）
+        const paras = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+        for (const rawP of paras) {
+          const trimmed = String(rawP || "").trim();
+          if (!trimmed) continue;
+          const isH4 = /^<h4>/i.test(trimmed);
+          const clean = stripHtmlText(trimmed);
+          if (!clean) continue;
+
+          if (isH4) {
+            y += 4;
+            ctx.font = `700 16px ${FONT_STACK}`;
+            const hLines = wrapCanvasLines(ctx, clean, CONTENT_W - 14);
+            const hLH = 25;
+            if (draw) {
+              ctx.fillStyle = "#436fb5";
+              ctx.fillRect(CONTENT_X, y + 3, 3, hLines.length * hLH - 6);
+              ctx.fillStyle = "#14161a";
+              ctx.textBaseline = "top";
+              hLines.forEach((line, idx) => {
+                ctx.fillText(line, CONTENT_X + 12, y + idx * hLH);
+              });
+            }
+            y += hLines.length * hLH + 10;
+          } else {
+            ctx.font = `400 15.5px ${FONT_STACK}`;
+            const pLines = wrapCanvasLines(ctx, clean, CONTENT_W);
+            const pLH = 27;
+            if (draw) {
+              ctx.fillStyle = "#32353d";
+              ctx.textBaseline = "top";
+              pLines.forEach((line, idx) => {
+                ctx.fillText(line, CONTENT_X, y + idx * pLH);
+              });
+            }
+            y += pLines.length * pLH + 13;
+          }
+        }
+
+        y += 6;
+
+        // 市场影响 / 舆论焦点卡片
+        if (item.impact) {
+          ctx.font = `400 14.5px ${FONT_STACK}`;
+          const impLines = wrapCanvasLines(ctx, item.impact, CONTENT_W - 32);
+          const impLH = 24;
+          const impBoxH = 26 + impLines.length * impLH + 22;
+          if (draw) {
+            drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, impBoxH, 8);
+            ctx.fillStyle = "#fdfcf9";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(18, 19, 23, 0.11)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.font = `700 14px ${FONT_STACK}`;
+            ctx.fillStyle = "#436fb5";
+            ctx.textBaseline = "top";
+            ctx.fillText(commentaryTitle, CONTENT_X + 16, y + 14);
+
+            ctx.font = `400 14.5px ${FONT_STACK}`;
+            ctx.fillStyle = "#32353d";
+            impLines.forEach((line, idx) => {
+              ctx.fillText(line, CONTENT_X + 16, y + 38 + idx * impLH);
+            });
+          }
+          y += impBoxH + 16;
+        }
+
+        // 底部标签（关联标的 / 热议平台 / 关键词）
+        const chips = [];
+        let chipPrefix = "";
+        if (item.tickers && item.tickers.length) {
+          chipPrefix = "关联标的";
+          for (const t of item.tickers) {
+            const isUp = t.dir === "up";
+            chips.push({
+              text: `${t.code} ${t.name} ${t.chg}`,
+              bg: isUp ? "rgba(33, 107, 76, 0.10)" : "rgba(163, 51, 50, 0.10)",
+              fg: isUp ? "#216b4c" : "#a33332"
+            });
+          }
+        } else if (item.platforms && item.platforms.length) {
+          chipPrefix = "热议平台";
+          for (const p of item.platforms) {
+            chips.push({ text: p, bg: "rgba(67, 111, 181, 0.09)", fg: "#436fb5" });
+          }
+        } else if (item.tags && item.tags.length) {
+          chipPrefix = "关键词";
+          for (const tg of item.tags) {
+            chips.push({ text: tg, bg: "rgba(18, 19, 23, 0.055)", fg: "#32353d" });
+          }
+        }
+
+        if (chips.length) {
+          let cx = CONTENT_X;
+          const ch = 26;
+          ctx.font = `600 12.5px ${FONT_STACK}`;
+          const pw = ctx.measureText(chipPrefix + "：").width;
+          if (draw) {
+            ctx.fillStyle = "#5d616e";
+            ctx.textBaseline = "middle";
+            ctx.fillText(chipPrefix + "：", cx, y + ch / 2);
+          }
+          cx += pw + 6;
+          for (const c of chips) {
+            ctx.font = `600 12px ${FONT_STACK}`;
+            const cw = ctx.measureText(c.text).width + 16;
+            if (cx + cw > CONTENT_X + CONTENT_W) {
+              cx = CONTENT_X;
+              y += ch + 8;
+            }
+            if (draw) {
+              drawRoundedRectPath(ctx, cx, y, cw, ch, 5);
+              ctx.fillStyle = c.bg;
+              ctx.fill();
+              ctx.fillStyle = c.fg;
+              ctx.textBaseline = "middle";
+              ctx.fillText(c.text, cx + 8, y + ch / 2 + 0.5);
+            }
+            cx += cw + 8;
+          }
+          y += ch + 18;
+        }
+
+        // 页脚水印条
+        if (draw) {
+          ctx.fillStyle = "rgba(18, 19, 23, 0.08)";
+          ctx.fillRect(CONTENT_X, y, CONTENT_W, 1);
+        }
+        y += 16;
+        if (draw) {
+          ctx.font = `500 12px ${FONT_STACK}`;
+          ctx.fillStyle = "#848996";
+          ctx.textBaseline = "middle";
+          ctx.fillText("每日综合与财经早报 · limbo-live.github.io/DailyFinanceNews", CONTENT_X, y + 6);
+          const rightFoot = `${(BRIEFING && BRIEFING.editionDate) || ""} 剪报卡片`.trim();
+          const rfw = ctx.measureText(rightFoot).width;
+          ctx.fillText(rightFoot, CONTENT_X + CONTENT_W - rfw, y + 6);
+        }
+        y += 30 + OUTER_PAD;
+        return y;
+      }
+
+      const totalH = Math.ceil(runLayout(mctx, false));
+      const dpr = Math.min(2, Math.sqrt(14000000 / Math.max(1, W * totalH)));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(totalH * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      // 桌面纸底背景
+      ctx.fillStyle = "#eeebe4";
+      ctx.fillRect(0, 0, W, totalH);
+
+      runLayout(ctx, true);
+      return canvas;
+    }
+
+    function closeCardPreview() {
+      const modal = document.getElementById("cardPreviewModal");
+      if (modal) modal.classList.remove("open");
+      if (currentCardBlobUrl) {
+        URL.revokeObjectURL(currentCardBlobUrl);
+        currentCardBlobUrl = null;
+      }
+      currentCardBlob = null;
+    }
+
+    function triggerCardFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function downloadCurrentNewsCard() {
+      const item = NEWS_DATA.find(n => n.id === state.currentModalId);
+      if (!item) return;
+
+      const btn = document.getElementById("btnDownloadCard");
+      const oldLabel = btn ? btn.textContent : "下载卡片";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "生成中...";
+      }
+
+      try {
+        const canvas = renderNewsCardCanvas(item);
+        const datePart = (BRIEFING && BRIEFING.editionDate) || "today";
+        const safeTitle = String(item.title || item.id || "news")
+          .replace(/[\\/:*?"<>|\s]+/g, "")
+          .slice(0, 18);
+        const filename = `每日早报-${datePart}-${safeTitle || item.id}.png`;
+
+        canvas.toBlob((blob) => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = oldLabel;
+          }
+          if (!blob) {
+            showToast("卡片生成失败，请重试");
+            return;
+          }
+
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+            (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
+          if (isMobile) {
+            closeCardPreview();
+            currentCardBlob = blob;
+            currentCardFilename = filename;
+            currentCardBlobUrl = URL.createObjectURL(blob);
+
+            const imgEl = document.getElementById("cardPreviewImg");
+            const shareBtn = document.getElementById("btnCardNativeShare");
+            const modalEl = document.getElementById("cardPreviewModal");
+            if (imgEl) imgEl.src = currentCardBlobUrl;
+            if (shareBtn) {
+              let canShareFile = false;
+              try {
+                const f = new File([blob], filename, { type: "image/png" });
+                canShareFile = !!(navigator.canShare && navigator.canShare({ files: [f] }));
+              } catch (e) {}
+              shareBtn.style.display = canShareFile ? "inline-block" : "none";
+            }
+            if (modalEl) modalEl.classList.add("open");
+          } else {
+            triggerCardFileDownload(blob, filename);
+            showToast("已下载新闻卡片");
+          }
+        }, "image/png");
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldLabel;
+        }
+        showToast("卡片生成失败：" + (err && err.message ? err.message : "未知错误"));
+      }
+    }
+
     function copyCurrentNews() {
       const item = NEWS_DATA.find(n => n.id === state.currentModalId);
       if (!item) return;
@@ -1871,13 +2481,51 @@
       document.getElementById("btnCloseBottom").addEventListener("click", closeModal);
       document.getElementById("btnPrevNews").addEventListener("click", () => navigateModal(-1));
       document.getElementById("btnNextNews").addEventListener("click", () => navigateModal(1));
+      document.getElementById("btnDownloadCard").addEventListener("click", downloadCurrentNewsCard);
       document.getElementById("btnCopyNews").addEventListener("click", copyCurrentNews);
+
+      const cardPreviewModal = document.getElementById("cardPreviewModal");
+      const cardPreviewCloseBtn = document.getElementById("cardPreviewCloseBtn");
+      const btnCardPreviewDone = document.getElementById("btnCardPreviewDone");
+      const btnCardDirectDownload = document.getElementById("btnCardDirectDownload");
+      const btnCardNativeShare = document.getElementById("btnCardNativeShare");
+
+      if (cardPreviewCloseBtn) cardPreviewCloseBtn.addEventListener("click", closeCardPreview);
+      if (btnCardPreviewDone) btnCardPreviewDone.addEventListener("click", closeCardPreview);
+      if (cardPreviewModal) {
+        cardPreviewModal.addEventListener("click", e => {
+          if (e.target.id === "cardPreviewModal") closeCardPreview();
+        });
+      }
+      if (btnCardDirectDownload) {
+        btnCardDirectDownload.addEventListener("click", () => {
+          if (currentCardBlob) {
+            triggerCardFileDownload(currentCardBlob, currentCardFilename);
+            showToast("已开始下载图片");
+          }
+        });
+      }
+      if (btnCardNativeShare) {
+        btnCardNativeShare.addEventListener("click", async () => {
+          if (!currentCardBlob) return;
+          try {
+            const file = new File([currentCardBlob], currentCardFilename, { type: "image/png" });
+            await navigator.share({ files: [file], title: "每日早报新闻卡片" });
+          } catch (e) {
+            if (e && e.name !== "AbortError") showToast("可长按上方图片保存到相册");
+          }
+        });
+      }
 
       document.getElementById("newsModal").addEventListener("click", e => {
         if (e.target.id === "newsModal") closeModal();
       });
 
       document.addEventListener("keydown", e => {
+        if (cardPreviewModal && cardPreviewModal.classList.contains("open")) {
+          if (e.key === "Escape") closeCardPreview();
+          return;
+        }
         if (!state.currentModalId) return;
         if (e.key === "Escape") closeModal();
         if (e.key === "ArrowLeft") navigateModal(-1);
