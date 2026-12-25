@@ -2146,7 +2146,7 @@
           ctx.font = `500 12px ${FONT_STACK}`;
           ctx.fillStyle = "#848996";
           ctx.textBaseline = "middle";
-          ctx.fillText("每日综合与财经早报 · limbo-live.github.io/DailyFinanceNews", CONTENT_X, y + 6);
+          ctx.fillText("每日综合与财经早报", CONTENT_X, y + 6);
           const rightFoot = `${(BRIEFING && BRIEFING.editionDate) || ""} 剪报卡片`.trim();
           const rfw = ctx.measureText(rightFoot).width;
           ctx.fillText(rightFoot, CONTENT_X + CONTENT_W - rfw, y + 6);
