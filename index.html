@@ -1085,10 +1085,10 @@
       border-top: 1px solid var(--rule-faint);
       background: var(--card-bg);
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -1299,15 +1299,9 @@
       </div>
 
       <div class="clipping-footer">
-        <div style="display:flex; gap:8px;">
-          <button class="util-btn" id="btnPrevNews">← 上一条</button>
-          <button class="util-btn" id="btnNextNews">下一条 →</button>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="util-btn" id="btnDownloadCard">下载卡片</button>
-          <button class="util-btn" id="btnCopyNews">复制全文</button>
-          <button class="util-btn" id="btnCloseBottom">关闭</button>
-        </div>
+        <button class="util-btn" id="btnDownloadCard">下载卡片</button>
+        <button class="util-btn" id="btnCopyNews">复制全文</button>
+        <button class="util-btn" id="btnCloseBottom">关闭</button>
       </div>
     </div>
   </div>
@@ -1742,13 +1736,6 @@
         <span style="font-size:12.5px; font-weight:600; color:var(--ink-muted);">${bottomLabel}</span>
         ${bottomItemsHtml}
       `;
-
-      const list = state.visibleIds.length ? state.visibleIds : NEWS_DATA.map(n => n.id);
-      const idx = list.indexOf(id);
-      document.getElementById("btnPrevNews").disabled = idx <= 0;
-      document.getElementById("btnPrevNews").style.opacity = idx <= 0 ? "0.4" : "1";
-      document.getElementById("btnNextNews").disabled = idx < 0 || idx >= list.length - 1;
-      document.getElementById("btnNextNews").style.opacity = (idx < 0 || idx >= list.length - 1) ? "0.4" : "1";
 
       document.getElementById("newsModal").classList.add("open");
       document.getElementById("modalBody").scrollTop = 0;
@@ -2498,8 +2485,6 @@
 
       document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
       document.getElementById("btnCloseBottom").addEventListener("click", closeModal);
-      document.getElementById("btnPrevNews").addEventListener("click", () => navigateModal(-1));
-      document.getElementById("btnNextNews").addEventListener("click", () => navigateModal(1));
       document.getElementById("btnDownloadCard").addEventListener("click", downloadCurrentNewsCard);
       document.getElementById("btnCopyNews").addEventListener("click", copyCurrentNews);
 
