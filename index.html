@@ -742,10 +742,6 @@
       transform: translateY(-1px);
     }
 
-    .article-column.is-read {
-      opacity: 0.78;
-    }
-
     .col-kicker-row {
       display: flex;
       justify-content: space-between;
@@ -861,14 +857,6 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: var(--ink-faint);
-    }
-
-    .read-seal {
-      font-size: 11px;
-      background: var(--surface-soft);
-      border-radius: 4px;
-      padding: 1px 6px;
       color: var(--ink-faint);
     }
 
@@ -1395,7 +1383,6 @@
     let UPCOMING_CALENDAR = null;
     let NEWS_DATA = [];
     let DATA_PIPELINE_NAME = "Gemini大模型多轮全球联网搜索";
-    let STORAGE_KEY_READ = "agy_daily_brief_read_default";
 
     const TIER_META = [
       { key: "macro", title: "宏观地缘", note: "" },
@@ -1409,7 +1396,6 @@
     let state = {
       tier: "all",
       search: "",
-      readIds: new Set(),
       currentModalId: null,
       visibleIds: []
     };
@@ -1633,7 +1619,6 @@
           sortedItems.forEach(it => orderedVisibleIds.push(it.id));
 
           const colsHtml = sortedItems.map(item => {
-            const isRead = state.readIds.has(item.id);
             let leadBadgeHtml = "";
             if (typeof item.weight === "number") {
               const wClass = item.weight >= 90 ? "weight-badge" : "weight-badge-std";
@@ -1643,7 +1628,7 @@
             }
 
             return `
-              <article class="article-column ${isRead ? "is-read" : ""}" data-id="${item.id}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)}">
+              <article class="article-column" data-id="${item.id}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)}">
                 <div>
                   <div class="col-kicker-row">
                     <div class="kicker-left">
@@ -1661,7 +1646,6 @@
                   <div class="col-tickers">${renderBottomPills(item)}</div>
                   <div class="col-meta-foot">
                     <span class="num">${escapeHtml(item.time)}</span>
-                    ${isRead ? '<span class="read-seal">已读</span>' : ""}
                   </div>
                 </div>
               </article>
@@ -1702,19 +1686,6 @@
       if (!item) return;
 
       state.currentModalId = id;
-      state.readIds.add(id);
-      try {
-        localStorage.setItem(STORAGE_KEY_READ, JSON.stringify([...state.readIds]));
-      } catch (e) {}
-
-      const colEl = document.querySelector(`.article-column[data-id="${id}"]`);
-      if (colEl && !colEl.classList.contains("is-read")) {
-        colEl.classList.add("is-read");
-        const footEl = colEl.querySelector(".col-meta-foot");
-        if (footEl && !footEl.querySelector(".read-seal")) {
-          footEl.insertAdjacentHTML("beforeend", '<span class="read-seal">已读</span>');
-        }
-      }
 
       let modalLeadBadge = "";
       if (typeof item.weight === "number") {
@@ -2740,12 +2711,6 @@
       UPCOMING_CALENDAR = BRIEFING.upcomingCalendar || null;
       NEWS_DATA = BRIEFING.items || [];
       DATA_PIPELINE_NAME = BRIEFING.pipelineName || "Gemini大模型多轮全球联网搜索";
-      STORAGE_KEY_READ = `agy_daily_brief_read_${BRIEFING.editionDate}`;
-      try {
-        state.readIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_READ) || "[]"));
-      } catch (e) {
-        state.readIds = new Set();
-      }
 
       setupArchiveAndShareControls();
       renderMetaHeader();
