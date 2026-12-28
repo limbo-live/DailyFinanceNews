@@ -213,14 +213,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "NVDA",
           "name": "英伟达",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.72%",
+          "dir": "up"
         },
         {
           "code": "688981",
           "name": "中芯国际",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+1.76%",
+          "dir": "up"
         }
       ]
     },
@@ -250,14 +250,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "515790",
           "name": "光伏ETF",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-2.08%",
+          "dir": "down"
         },
         {
           "code": "516780",
           "name": "稀土ETF",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.90%",
+          "dir": "up"
         }
       ]
     },
@@ -299,8 +299,8 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "515260",
           "name": "电子ETF",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-3.10%",
+          "dir": "down"
         }
       ]
     },
@@ -330,14 +330,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "ORCL",
           "name": "甲骨文",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+1.88%",
+          "dir": "up"
         },
         {
           "code": "META",
           "name": "Meta",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.91%",
+          "dir": "up"
         },
         {
           "code": "US10Y",
@@ -422,8 +422,8 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "600026",
           "name": "中远海能",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.41%",
+          "dir": "down"
         }
       ]
     },
@@ -453,14 +453,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "GS",
           "name": "高盛",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.44%",
+          "dir": "up"
         },
         {
           "code": "JPM",
           "name": "摩根大通",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.81%",
+          "dir": "up"
         },
         {
           "code": "IXIC",
@@ -496,14 +496,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "000582",
           "name": "北部湾港",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+4.99%",
+          "dir": "up"
         },
         {
           "code": "601800",
           "name": "中国交建",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.32%",
+          "dir": "down"
         }
       ]
     },
@@ -576,14 +576,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "002594",
           "name": "比亚迪",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.62%",
+          "dir": "up"
         },
         {
           "code": "09660.HK",
           "name": "地平线机器人",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+2.40%",
+          "dir": "up"
         }
       ]
     },
@@ -613,20 +613,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "GOOGL",
           "name": "Alphabet",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+1.21%",
+          "dir": "up"
         },
         {
           "code": "CRWD",
           "name": "CrowdStrike",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+1.00%",
+          "dir": "up"
         },
         {
           "code": "688201",
           "name": "信安世纪",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-1.47%",
+          "dir": "down"
         }
       ]
     },
@@ -656,20 +656,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "688561",
           "name": "奇安信",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+4.96%",
+          "dir": "up"
         },
         {
           "code": "002212",
           "name": "天融信",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+10.00%",
+          "dir": "up"
         },
         {
           "code": "002439",
           "name": "启明星辰",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+9.98%",
+          "dir": "up"
         }
       ]
     },
@@ -699,20 +699,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "300339",
           "name": "润和软件",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-3.23%",
+          "dir": "down"
         },
         {
           "code": "301236",
           "name": "软通动力",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-2.29%",
+          "dir": "down"
         },
         {
           "code": "600536",
           "name": "中国软件",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.03%",
+          "dir": "down"
         }
       ]
     },
@@ -742,20 +742,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "688017",
           "name": "绿的谐波",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-2.61%",
+          "dir": "down"
         },
         {
           "code": "603728",
           "name": "鸣志电器",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.86%",
+          "dir": "down"
         },
         {
           "code": "601689",
           "name": "拓普集团",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-4.87%",
+          "dir": "down"
         }
       ]
     },
@@ -785,20 +785,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "TSM",
           "name": "台积电",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.50%",
+          "dir": "down"
         },
         {
           "code": "603773",
           "name": "沃格光电",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-6.54%",
+          "dir": "down"
         },
         {
           "code": "600584",
           "name": "长电科技",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-4.32%",
+          "dir": "down"
         }
       ]
     },
@@ -828,20 +828,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "300308",
           "name": "中际旭创",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-4.20%",
+          "dir": "down"
         },
         {
           "code": "000977",
           "name": "浪潮信息",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-2.54%",
+          "dir": "down"
         },
         {
           "code": "603019",
           "name": "中科曙光",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-1.67%",
+          "dir": "down"
         }
       ]
     },
@@ -871,20 +871,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "META",
           "name": "Meta",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.91%",
+          "dir": "up"
         },
         {
           "code": "000681",
           "name": "视觉中国",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-3.23%",
+          "dir": "down"
         },
         {
           "code": "603000",
           "name": "人民网",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-1.32%",
+          "dir": "down"
         }
       ]
     },
@@ -914,20 +914,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "MSFT",
           "name": "微软",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+1.40%",
+          "dir": "up"
         },
         {
           "code": "301269",
           "name": "华大九天",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-2.36%",
+          "dir": "down"
         },
         {
           "code": "02228.HK",
           "name": "晶泰控股",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+2.70%",
+          "dir": "up"
         }
       ]
     },
@@ -957,14 +957,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "601005",
           "name": "重庆钢铁",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-9.35%",
+          "dir": "down"
         },
         {
           "code": "01053.HK",
           "name": "重庆钢铁股份",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-4.58%",
+          "dir": "down"
         }
       ]
     },
@@ -994,14 +994,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "688520",
           "name": "神州细胞",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-2.08%",
+          "dir": "down"
         },
         {
           "code": "01952.HK",
           "name": "云顶新耀",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+1.33%",
+          "dir": "up"
         }
       ]
     },
@@ -1031,14 +1031,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "600491",
           "name": "ST龙元",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-10.42%",
+          "dir": "down"
         },
         {
           "code": "000826",
           "name": "*ST启环",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-11.54%",
+          "dir": "down"
         }
       ]
     },
@@ -1068,14 +1068,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "600312",
           "name": "平高电气",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.17%",
+          "dir": "down"
         },
         {
           "code": "002452",
           "name": "长高电气",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.44%",
+          "dir": "down"
         }
       ]
     },
@@ -1105,14 +1105,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "000937",
           "name": "冀中能源",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-1.08%",
+          "dir": "down"
         },
         {
           "code": "600810",
           "name": "神马股份",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-5.12%",
+          "dir": "down"
         }
       ]
     },
@@ -1142,14 +1142,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "000488",
           "name": "ST晨鸣",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-9.80%",
+          "dir": "down"
         },
         {
           "code": "603959",
           "name": "ST百利",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-1.67%",
+          "dir": "down"
         }
       ]
     },
@@ -1179,13 +1179,13 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "301698",
           "name": "宇隆科技",
-          "chg": "--",
+          "chg": "待发行",
           "dir": "flat"
         },
         {
           "code": "03257.HK",
           "name": "精实测控",
-          "chg": "--",
+          "chg": "延后上市",
           "dir": "flat"
         }
       ]
@@ -1216,14 +1216,14 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "603402",
           "name": "陕西旅游",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-1.21%",
+          "dir": "down"
         },
         {
           "code": "159766",
           "name": "旅游ETF",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-0.93%",
+          "dir": "down"
         }
       ]
     },
@@ -1253,20 +1253,20 @@ window.DAILY_BRIEFING_DATA = {
         {
           "code": "300308",
           "name": "中际旭创",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "-4.20%",
+          "dir": "down"
         },
         {
           "code": "600392",
           "name": "盛和资源",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+9.98%",
+          "dir": "up"
         },
         {
           "code": "512800",
           "name": "银行ETF",
-          "chg": "--",
-          "dir": "flat"
+          "chg": "+0.77%",
+          "dir": "up"
         }
       ]
     },
