@@ -204,11 +204,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "利空美股半导体出口敞口，强化国产算力替代预期，推升中美科技博弈风险溢价",
       "tickers": [
-        "SOX",
-        "NVDA",
-        "AMD",
-        "SMIC",
-        "寒武纪"
+        {
+          "code": "SOX",
+          "name": "费城半导体",
+          "chg": "-0.90%",
+          "dir": "down"
+        },
+        {
+          "code": "NVDA",
+          "name": "英伟达",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -234,9 +247,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "增强中方经贸谈判反制筹码，关注新能源出海、稀土永磁及国产供应链板块事件驱动",
       "tickers": [
-        "光伏ETF",
-        "稀土永磁",
-        "中证新能"
+        {
+          "code": "515790",
+          "name": "光伏ETF",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "516780",
+          "name": "稀土ETF",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -262,10 +284,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "验证中国制造业盈利修复韧性，利好电子硬件、AI算力上游及高端装备板块基本面估值",
       "tickers": [
-        "000300",
-        "000688",
-        "电子ETF",
-        "中证高端制造"
+        {
+          "code": "000300",
+          "name": "沪深300",
+          "chg": "-0.68%",
+          "dir": "down"
+        },
+        {
+          "code": "000688",
+          "name": "科创50",
+          "chg": "-2.25%",
+          "dir": "down"
+        },
+        {
+          "code": "515260",
+          "name": "电子ETF",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -291,11 +327,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "警示美股AI重资本开支周期的信用与估值风险，压制高杠杆算力基础设施估值弹性",
       "tickers": [
-        "ORCL",
-        "META",
-        "NVDA",
-        "AVGO",
-        "US10Y"
+        {
+          "code": "ORCL",
+          "name": "甲骨文",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "META",
+          "name": "Meta",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "US10Y",
+          "name": "10Y美债",
+          "chg": "+1.0bp",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -321,9 +370,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "强化2027年初日本央行续加息预期，推升日元汇率干预警戒与全球套息资金波动",
       "tickers": [
-        "USDJPY",
-        "N225",
-        "DXY"
+        {
+          "code": "USDJPY",
+          "name": "美元/日元",
+          "chg": "+0.18%",
+          "dir": "up"
+        },
+        {
+          "code": "DXY",
+          "name": "美元指数",
+          "chg": "-0.29%",
+          "dir": "down"
+        }
       ]
     },
     {
@@ -349,11 +407,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "托底国际油价与黄金避险买盘，利好油运板块与国内油气资源估值",
       "tickers": [
-        "WTI",
-        "Brent",
-        "XAU",
-        "中远海能",
-        "中国海油"
+        {
+          "code": "WTI",
+          "name": "WTI原油",
+          "chg": "-0.44%",
+          "dir": "down"
+        },
+        {
+          "code": "XAU",
+          "name": "现货黄金",
+          "chg": "-0.20%",
+          "dir": "down"
+        },
+        {
+          "code": "600026",
+          "name": "中远海能",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -379,10 +450,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "压制高估值传统SaaS及缺乏现金流支撑的AI概念股，利好并购重组与投行顾问业务",
       "tickers": [
-        "GS",
-        "JPM",
-        "IGV",
-        "IXIC"
+        {
+          "code": "GS",
+          "name": "高盛",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "JPM",
+          "name": "摩根大通",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "IXIC",
+          "name": "纳斯达克",
+          "chg": "+0.63%",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -408,9 +493,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "强化中国—东盟经贸纵深，利好西部陆海新通道、跨境基建与电力出海板块",
       "tickers": [
-        "北部湾港",
-        "中国交建",
-        "国电南瑞"
+        {
+          "code": "000582",
+          "name": "北部湾港",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "601800",
+          "name": "中国交建",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -436,10 +530,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "提示跨年低流动性波动风险，锚定周四FOMC纪要与中国PMI作为2027年开年风向标",
       "tickers": [
-        "XAU",
-        "DXY",
-        "US10Y",
-        "SPX"
+        {
+          "code": "XAU",
+          "name": "现货黄金",
+          "chg": "-0.20%",
+          "dir": "down"
+        },
+        {
+          "code": "SPX",
+          "name": "标普500",
+          "chg": "+0.71%",
+          "dir": "up"
+        },
+        {
+          "code": "US10Y",
+          "name": "10Y美债",
+          "chg": "+1.0bp",
+          "dir": "up"
+        }
       ]
     },
     {
@@ -465,10 +573,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "加速高阶智驾向10万—20万元主流车型普及，利好车载芯片与智驾传感器龙头，倒逼二三线车企加速洗牌",
       "tickers": [
-        "002594.SZ",
-        "01211.HK",
-        "09660.HK",
-        "汽车智能化"
+        {
+          "code": "002594",
+          "name": "比亚迪",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "09660.HK",
+          "name": "地平线机器人",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -494,11 +610,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "强化全球后量子密码（PQC）与AI原生网络安全刚性需求，利好中美网安与加密硬件赛道",
       "tickers": [
-        "GOOGL",
-        "CRWD",
-        "PANW",
-        "ZS",
-        "信安世纪"
+        {
+          "code": "GOOGL",
+          "name": "Alphabet",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "CRWD",
+          "name": "CrowdStrike",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "688201",
+          "name": "信安世纪",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -524,11 +653,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "直接催化中外网络安全与数据安全板块景气度，推动零信任与AI攻防产品加速渗透",
       "tickers": [
-        "奇安信",
-        "天融信",
-        "启明星辰",
-        "三六零",
-        "FTNT"
+        {
+          "code": "688561",
+          "name": "奇安信",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "002212",
+          "name": "天融信",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "002439",
+          "name": "启明星辰",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -554,10 +696,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "明确鸿蒙PC与政企信创2027年放量目标，利好鸿蒙应用适配、国产PC整机及星闪产业链",
       "tickers": [
-        "润和软件",
-        "软通动力",
-        "中国软件",
-        "常山北明"
+        {
+          "code": "300339",
+          "name": "润和软件",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "301236",
+          "name": "软通动力",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "600536",
+          "name": "中国软件",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -583,10 +739,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "延续具身智能高景气催化，关注大模型赋能端与灵巧手、丝杠、减速器等核心零部件环节",
       "tickers": [
-        "绿的谐波",
-        "鸣志电器",
-        "拓普集团",
-        "三花智控"
+        {
+          "code": "688017",
+          "name": "绿的谐波",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "603728",
+          "name": "鸣志电器",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "601689",
+          "name": "拓普集团",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -612,11 +782,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "强化先进封装（PLP/CoPoS）设备与玻璃基板中长期成长逻辑，巩固台积电AI代工护城河",
       "tickers": [
-        "TSM",
-        "NVDA",
-        "盛美上海",
-        "沃格光电",
-        "长电科技"
+        {
+          "code": "TSM",
+          "name": "台积电",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "603773",
+          "name": "沃格光电",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "600584",
+          "name": "长电科技",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -642,10 +825,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "印证国内AI推理需求爆发，利好国产算力芯片、云厂商、光通信及数据要素板块",
       "tickers": [
-        "中际旭创",
-        "浪潮信息",
-        "中科曙光",
-        "云赛智联"
+        {
+          "code": "300308",
+          "name": "中际旭创",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "000977",
+          "name": "浪潮信息",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "603019",
+          "name": "中科曙光",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -671,11 +868,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "强化版权数据资产估值重估，增加AI巨头合规授权支出与法律诉讼不确定性",
       "tickers": [
-        "META",
-        "NYT",
-        "NWS",
-        "视觉中国",
-        "人民网"
+        {
+          "code": "META",
+          "name": "Meta",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "000681",
+          "name": "视觉中国",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "603000",
+          "name": "人民网",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -701,10 +911,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "提振AI for Science、形式化验证及高端科研算力长期预期，需跟踪数学界同行评审结果",
       "tickers": [
-        "MSFT",
-        "NVDA",
-        "华大九天",
-        "晶泰控股"
+        {
+          "code": "MSFT",
+          "name": "微软",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "301269",
+          "name": "华大九天",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "02228.HK",
+          "name": "晶泰控股",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -730,9 +954,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "直接提振重庆钢铁A/H股市场信心，强化年末低价破净央国企“回购注销保面值”预期",
       "tickers": [
-        "601005.SH",
-        "01053.HK",
-        "钢铁ETF"
+        {
+          "code": "601005",
+          "name": "重庆钢铁",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "01053.HK",
+          "name": "重庆钢铁股份",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -758,9 +991,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "重大利好神州细胞现金流与云顶新耀商业化管线，提振A/H股创新药BD交易情绪",
       "tickers": [
-        "688520.SH",
-        "01952.HK",
-        "恒生医药ETF"
+        {
+          "code": "688520",
+          "name": "神州细胞",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "01952.HK",
+          "name": "云顶新耀",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -786,9 +1028,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "加速微盘绩差股面值退市风险出清，提振具备实质重组与要约收购催化的困境反转个股",
       "tickers": [
-        "ST龙元",
-        "*ST启环",
-        "*ST发展"
+        {
+          "code": "600491",
+          "name": "ST龙元",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "000826",
+          "name": "*ST启环",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -814,10 +1065,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "直接增厚电网设备龙头在手订单，强化特高压主网建设与创新药出海兑现逻辑",
       "tickers": [
-        "600312.SH",
-        "002452.SZ",
-        "银诺医药",
-        "电网设备ETF"
+        {
+          "code": "600312",
+          "name": "平高电气",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "002452",
+          "name": "长高电气",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -843,8 +1102,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "短线承压涉事个股情绪与估值，提示岁末重点规避存在立案调查及内控瑕疵标的",
       "tickers": [
-        "000937.SZ",
-        "600810.SH"
+        {
+          "code": "000937",
+          "name": "冀中能源",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "600810",
+          "name": "神马股份",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -870,8 +1139,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "短线提振ST晨鸣、ST百利保壳预期，但需紧盯年审会计处理及营收是否达标3亿元红线",
       "tickers": [
-        "ST晨鸣",
-        "603959.SH"
+        {
+          "code": "000488",
+          "name": "ST晨鸣",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "603959",
+          "name": "ST百利",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -897,9 +1176,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "反映A股硬科技IPO常态化稳步推进与港股小盘新股承压分化，关注半导体存储主控产业链映射",
       "tickers": [
-        "301698.SZ",
-        "03257.HK",
-        "科创芯片ETF"
+        {
+          "code": "301698",
+          "name": "宇隆科技",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "03257.HK",
+          "name": "精实测控",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -925,9 +1213,18 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "避免高额低效资本开支侵蚀长期ROE，提示文旅板块优选高客流转化与轻资产标的",
       "tickers": [
-        "陕西旅游",
-        "旅游ETF",
-        "宋城演艺"
+        {
+          "code": "603402",
+          "name": "陕西旅游",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "159766",
+          "name": "旅游ETF",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {
@@ -953,10 +1250,24 @@ window.DAILY_BRIEFING_DATA = {
       ],
       "impact": "指引跨年最后三个交易日聚焦高股息防御与业绩可验证的算力硬件核心龙头",
       "tickers": [
-        "300308.SZ",
-        "中证银行",
-        "红利低波ETF",
-        "盛和资源"
+        {
+          "code": "300308",
+          "name": "中际旭创",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "600392",
+          "name": "盛和资源",
+          "chg": "--",
+          "dir": "flat"
+        },
+        {
+          "code": "512800",
+          "name": "银行ETF",
+          "chg": "--",
+          "dir": "flat"
+        }
       ]
     },
     {

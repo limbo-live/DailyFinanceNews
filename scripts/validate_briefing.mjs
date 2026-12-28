@@ -103,7 +103,19 @@ for (const t of tiers) {
     for (const it of arr) {
       if (!it.isHot) seenNonHot = true;
       else if (seenNonHot) errors.push(`isHot ordering violated in ${t}: ${it.id} appears after non-hot item`);
-      assert(Array.isArray(it.tickers), `${it.id} missing tickers array`);
+      assert(Array.isArray(it.tickers) && it.tickers.length > 0, `${it.id} missing non-empty tickers array`);
+      for (const tk of it.tickers || []) {
+        assert(
+          tk && typeof tk === "object" && !Array.isArray(tk),
+          `${it.id} ticker must be object {code,name,chg,dir}, got ${typeof tk}`
+        );
+        if (tk && typeof tk === "object") {
+          assert(typeof tk.code === "string" && tk.code.length > 0, `${it.id} ticker missing code`);
+          assert(typeof tk.name === "string" && tk.name.length > 0, `${it.id} ticker missing name`);
+          assert(typeof tk.chg === "string" && tk.chg.length > 0, `${it.id} ticker missing chg`);
+          assert(["up", "down", "flat"].includes(tk.dir), `${it.id} ticker invalid dir: ${tk.dir}`);
+        }
+      }
     }
   } else {
     for (let i = 0; i < arr.length; i++) {
@@ -113,8 +125,12 @@ for (const t of tiers) {
       if (i > 0 && it.weight > arr[i - 1].weight) {
         errors.push(`Weight descending order violated in ${t}: ${it.id}(${it.weight}) > ${arr[i - 1].id}(${arr[i - 1].weight})`);
       }
-      if (t === "news") assert(Array.isArray(it.tags) && it.tags.length > 0, `${it.id} missing tags`);
-      if (t === "social") assert(Array.isArray(it.platforms) && it.platforms.length > 0, `${it.id} missing platforms`);
+      if (t === "news") {
+        assert(Array.isArray(it.tags) && it.tags.length > 0 && it.tags.every((x) => typeof x === "string" && x.length > 0), `${it.id} invalid tags`);
+      }
+      if (t === "social") {
+        assert(Array.isArray(it.platforms) && it.platforms.length > 0 && it.platforms.every((x) => typeof x === "string" && x.length > 0), `${it.id} invalid platforms`);
+      }
     }
   }
 
