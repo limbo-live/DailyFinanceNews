@@ -1911,19 +1911,20 @@
       const tierTitle = TIER_TITLE_MAP[item.tier] || item.tierName || "";
       const editionStr = `${(BRIEFING && BRIEFING.editionDate) || ""}`.trim();
 
-      // 尽可能保留原有完整正文段落（去除 h4 小标题以节约纵向空间，缺失时兜底用 summary）
-      const bodyParas = [];
+      // 尽可能保留原有完整正文段落与一行式 h4 小标题（蓝色竖线区分），缺失时兜底用 summary
+      const contentBlocks = [];
       if (Array.isArray(item.paragraphs)) {
         for (const rawP of item.paragraphs) {
           const t = String(rawP || "").trim();
-          if (!t || /^<h4>/i.test(t)) continue;
+          if (!t) continue;
+          const isH4 = /^<h4>/i.test(t);
           const clean = stripHtmlText(t);
-          if (clean) bodyParas.push(clean);
+          if (clean) contentBlocks.push({ isH4, text: clean });
         }
       }
-      if (!bodyParas.length && item.summary) {
+      if (!contentBlocks.length && item.summary) {
         const s = stripHtmlText(item.summary);
-        if (s) bodyParas.push(s);
+        if (s) contentBlocks.push({ isH4: false, text: s });
       }
 
       // 将「核心要点」与「舆论焦点 / 市场影响 / 后续关注」合并去重，精简为单段「焦点：」
@@ -2022,13 +2023,17 @@
 
       function computePlan(ctx, scale) {
         const headerH = 22 + 28 + 14;
-        const titleFs = Math.round(29.5 * scale * 10) / 10;
-        const titleLH = Math.round(40 * scale);
-        const bodyFs = Math.round(22.5 * scale * 10) / 10;
-        const bodyLH = Math.round(35.5 * scale);
-        const paraGap = Math.round(11 * scale);
-        const focusFs = Math.round(20.5 * scale * 10) / 10;
-        const focusLH = Math.round(32 * scale);
+        const titleFs = Math.round(29 * scale * 10) / 10;
+        const titleLH = Math.round(39.5 * scale);
+        const h4Fs = Math.round(21.5 * scale * 10) / 10;
+        const h4LH = Math.round(29 * scale);
+        const h4TopGap = Math.round(11 * scale);
+        const h4BotGap = Math.round(6 * scale);
+        const bodyFs = Math.round(21.5 * scale * 10) / 10;
+        const bodyLH = Math.round(33.5 * scale);
+        const paraGap = Math.round(9 * scale);
+        const focusFs = Math.round(19.5 * scale * 10) / 10;
+        const focusLH = Math.round(30 * scale);
         const chipFs = Math.round(15 * scale * 10) / 10;
         const chipH = Math.round(28 * scale);
         const footMetaFs = Math.round(14.5 * scale * 10) / 10;
@@ -2071,12 +2076,37 @@
         const titleLines = wrapCanvasLines(ctx, item.title || "", CONTENT_W);
         const titleBlockH = titleLines.length * titleLH;
 
-        // 3. 完整正文段落（铺满版面主体）
-        ctx.font = `400 ${bodyFs}px ${FONT_STACK}`;
-        const paraLineGroups = bodyParas.map(p => wrapCanvasLines(ctx, p, CONTENT_W));
+        // 3. 完整正文段落 + 一行式段落主题（蓝色竖线区分）
+        const blockLayouts = [];
         let parasBlockH = 0;
-        paraLineGroups.forEach((lines, idx) => {
-          parasBlockH += lines.length * bodyLH + (idx < paraLineGroups.length - 1 ? paraGap : 0);
+        let sectionBreakCount = 0;
+        contentBlocks.forEach((blk, idx) => {
+          if (blk.isH4) {
+            if (idx > 0) {
+              parasBlockH += h4TopGap;
+              sectionBreakCount++;
+            }
+            // 保证小标题严格单行展示（极长时微调字号，必要时省略号兜底）
+            const h4MaxW = CONTENT_W - 14;
+            let useH4Fs = h4Fs;
+            for (let tryFs = h4Fs; tryFs >= Math.max(14, h4Fs - 4); tryFs = Math.round((tryFs - 0.5) * 10) / 10) {
+              ctx.font = `700 ${tryFs}px ${FONT_STACK}`;
+              useH4Fs = tryFs;
+              if (ctx.measureText(blk.text).width <= h4MaxW) break;
+            }
+            ctx.font = `700 ${useH4Fs}px ${FONT_STACK}`;
+            const fittedText = truncateLine(ctx, blk.text, h4MaxW);
+            blockLayouts.push({ isH4: true, text: fittedText, fs: useH4Fs, hasTopGap: idx > 0 });
+            parasBlockH += h4LH + h4BotGap;
+          } else {
+            ctx.font = `400 ${bodyFs}px ${FONT_STACK}`;
+            const lines = wrapCanvasLines(ctx, blk.text, CONTENT_W);
+            const next = contentBlocks[idx + 1];
+            const hasBotGap = !!(next && !next.isH4);
+            blockLayouts.push({ isH4: false, lines, hasBotGap });
+            parasBlockH += lines.length * bodyLH + (hasBotGap ? paraGap : 0);
+            if (hasBotGap) sectionBreakCount++;
+          }
         });
 
         // 4. 精简「焦点：」强调盒
@@ -2085,7 +2115,7 @@
         if (focusText) {
           ctx.font = `500 ${focusFs}px ${FONT_STACK}`;
           focusLines = wrapCanvasLines(ctx, focusText, CONTENT_W - 34);
-          focusBoxH = focusLines.length * focusLH + Math.round(22 * scale);
+          focusBoxH = focusLines.length * focusLH + Math.round(20 * scale);
         }
 
         // 5. 底栏（标签胶囊；非社会热点仅保留精简出处，无品牌/日期落款行）
@@ -2117,10 +2147,10 @@
           (chipsBlockH ? chipsBlockH + (showSourceRow ? Math.round(8 * scale) : 0) : 0) +
           footMetaH + footBottomPad;
 
-        const baseGapBadges = Math.round(14 * scale);
-        const baseGapTitle = Math.round(15 * scale);
-        const baseGapParas = parasBlockH ? Math.round(15 * scale) : 0;
-        const baseGapFocus = focusBoxH ? Math.round(12 * scale) : 0;
+        const baseGapBadges = Math.round(13 * scale);
+        const baseGapTitle = Math.round(14 * scale);
+        const baseGapParas = parasBlockH ? Math.round(14 * scale) : 0;
+        const baseGapFocus = focusBoxH ? Math.round(10 * scale) : 0;
 
         const bodyH = headerH + badgesBlockH + baseGapBadges + titleBlockH + baseGapTitle +
           parasBlockH + baseGapParas + focusBoxH + baseGapFocus;
@@ -2131,7 +2161,8 @@
           scale, headerH,
           badgeFs, badgeH, badgeLayouts, timeLayout, badgesBlockH,
           titleFs, titleLH, titleLines, titleBlockH,
-          bodyFs, bodyLH, paraGap, paraLineGroups, parasBlockH,
+          h4Fs, h4LH, h4TopGap, h4BotGap,
+          bodyFs, bodyLH, paraGap, blockLayouts, sectionBreakCount, parasBlockH,
           focusFs, focusLH, focusLines, focusBoxH,
           chipFs, chipH, chipRowGap, chipPrefixW, chipLayouts, chipsBlockH,
           showSourceRow, footMetaFs, footTopGap, footMetaH, footBottomPad, footerH,
@@ -2193,10 +2224,10 @@
       const padTop = Math.round(slack * 0.10);
       const padA = Math.round(slack * 0.16);
       const padB = Math.round(slack * 0.22);
-      const padParaExtra = plan.paraLineGroups.length > 1
-        ? Math.round((slack * 0.24) / (plan.paraLineGroups.length - 1))
+      const padBreakExtra = plan.sectionBreakCount > 0
+        ? Math.round((slack * 0.26) / plan.sectionBreakCount)
         : 0;
-      const padC = Math.round(slack * 0.20);
+      const padC = Math.round(slack * 0.18);
 
       let y = CARD_Y + 22;
 
@@ -2251,18 +2282,31 @@
       });
       y += plan.titleBlockH + plan.baseGapTitle + padB;
 
-      // 完整正文段落
-      if (plan.paraLineGroups.length) {
-        ctx.font = `400 ${plan.bodyFs}px ${FONT_STACK}`;
-        ctx.fillStyle = "#22252b";
-        ctx.textBaseline = "top";
-        plan.paraLineGroups.forEach((lines, pIdx) => {
-          lines.forEach((line, lIdx) => {
-            ctx.fillText(line, CONTENT_X, y + lIdx * plan.bodyLH);
-          });
-          y += lines.length * plan.bodyLH;
-          if (pIdx < plan.paraLineGroups.length - 1) {
-            y += plan.paraGap + padParaExtra;
+      // 完整正文段落 + 一行式段落主题（蓝色竖线区分）
+      if (plan.blockLayouts.length) {
+        plan.blockLayouts.forEach(blk => {
+          if (blk.isH4) {
+            if (blk.hasTopGap) y += plan.h4TopGap + padBreakExtra;
+            const barH = Math.round(blk.fs * 0.92);
+            const barY = y + Math.round((plan.h4LH - barH) / 2);
+            ctx.fillStyle = "#436fb5";
+            drawRoundedRectPath(ctx, CONTENT_X, barY, 4, barH, 2);
+            ctx.fill();
+
+            ctx.font = `700 ${blk.fs}px ${FONT_STACK}`;
+            ctx.fillStyle = "#14161a";
+            ctx.textBaseline = "middle";
+            ctx.fillText(blk.text, CONTENT_X + 13, y + plan.h4LH / 2);
+            y += plan.h4LH + plan.h4BotGap;
+          } else {
+            ctx.font = `400 ${plan.bodyFs}px ${FONT_STACK}`;
+            ctx.fillStyle = "#22252b";
+            ctx.textBaseline = "top";
+            blk.lines.forEach((line, lIdx) => {
+              ctx.fillText(line, CONTENT_X, y + lIdx * plan.bodyLH);
+            });
+            y += blk.lines.length * plan.bodyLH;
+            if (blk.hasBotGap) y += plan.paraGap + padBreakExtra;
           }
         });
         y += plan.baseGapParas + padC;
