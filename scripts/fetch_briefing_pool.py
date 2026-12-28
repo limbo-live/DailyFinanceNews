@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-DailyFinanceNews 3-Layer Zero-Login Deterministic News Fetcher & Cluster Ranker.
+DailyFinanceNews 3-Layer Zero-Login Deterministic News Fetcher & Cluster Ranker (v2).
 
 Zero third-party dependencies (Python 3.10+ stdlib only).
-Fetches Layer 1 (core anchors) + Layer 2 (free zero-login gap-fillers),
-filters by Beijing Time window, performs global cross-source event clustering
-and objective multi-factor scoring (Tier + Cross-Source Resonance + Rank),
-and outputs a clean deduplicated candidate pool per briefing section.
+Fetches 43 free zero-login sources across Layer 1 (core anchors) + Layer 2 (free gap-fillers
+including 36kr, Tencent Morning Brief, AIHOT, TLDR AI, BBC Top, Weibo direct heat),
+preserves RSS/API summaries, original quantitative heat values, discussion URLs,
+and supports on-demand --deep-top article excerpt extraction.
 """
 
 from __future__ import annotations
 
 import argparse
 import email.utils
+import gzip
 import html
 import json
 import re
@@ -33,7 +34,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-# Source registry: (id, display_name, layer, tier, default_bucket, kind, url)
+# Source registry: 43 zero-login free sources
 SOURCES: list[dict[str, Any]] = [
     # --- Layer 1: Chinese Finance & A-shares ---
     {"id": "cls-telegraph", "name": "财联社电报", "layer": 1, "tier": 1, "bucket": "macro", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=cls-telegraph"},
@@ -46,20 +47,26 @@ SOURCES: list[dict[str, Any]] = [
     {"id": "zaobao", "name": "联合早报", "layer": 1, "tier": 2, "bucket": "news", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=zaobao"},
     {"id": "thepaper", "name": "澎湃新闻", "layer": 1, "tier": 2, "bucket": "news", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=thepaper"},
     {"id": "ifeng", "name": "凤凰网", "layer": 1, "tier": 3, "bucket": "news", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=ifeng"},
+    {"id": "tencent-brief", "name": "腾讯新闻早报", "layer": 1, "tier": 2, "bucket": "news", "kind": "tencent", "url": "https://i.news.qq.com/web_backend/v2/getTagInfo?tagId=aEWqxLtdgmQ%3D"},
     {"id": "zhihu", "name": "知乎热榜", "layer": 1, "tier": 3, "bucket": "social", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=zhihu"},
-    {"id": "weibo", "name": "微博热搜", "layer": 1, "tier": 3, "bucket": "social", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=weibo"},
+    {"id": "weibo-direct", "name": "微博热搜", "layer": 1, "tier": 3, "bucket": "social", "kind": "weibo_direct", "url": "https://weibo.com/ajax/side/hotSearch"},
+    {"id": "weibo", "name": "微博热搜(镜像)", "layer": 1, "tier": 3, "bucket": "social", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=weibo"},
     {"id": "douyin", "name": "抖音热榜", "layer": 1, "tier": 3, "bucket": "social", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=douyin"},
     {"id": "bilibili-hot-search", "name": "B站热搜", "layer": 1, "tier": 3, "bucket": "social", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=bilibili-hot-search"},
     {"id": "baidu", "name": "百度热搜", "layer": 1, "tier": 3, "bucket": "social", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=baidu"},
     # --- Layer 1: Chinese Tech & AI ---
     {"id": "readhub-daily", "name": "Readhub早报", "layer": 1, "tier": 2, "bucket": "industry", "kind": "readhub", "url": "https://readhub.cn/daily"},
     {"id": "readhub-hot", "name": "Readhub24h热榜", "layer": 1, "tier": 2, "bucket": "industry", "kind": "readhub", "url": "https://readhub.cn/hot"},
+    {"id": "36kr-direct", "name": "36氪快讯", "layer": 1, "tier": 2, "bucket": "industry", "kind": "36kr", "url": "https://36kr.com/newsflashes"},
+    {"id": "aihot", "name": "AIHOT中文精选", "layer": 1, "tier": 2, "bucket": "industry", "kind": "rss", "url": "https://aihot.news/feed.xml"},
     # --- Layer 1: International News & Tech RSS ---
+    {"id": "bbc-top", "name": "BBC Top", "layer": 1, "tier": 2, "bucket": "news", "kind": "rss", "url": "https://feeds.bbci.co.uk/news/rss.xml"},
     {"id": "bbc-world", "name": "BBC World", "layer": 1, "tier": 2, "bucket": "news", "kind": "rss", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
     {"id": "guardian-world", "name": "The Guardian", "layer": 1, "tier": 2, "bucket": "news", "kind": "rss", "url": "https://www.theguardian.com/world/rss"},
     {"id": "aljazeera", "name": "Al Jazeera", "layer": 1, "tier": 2, "bucket": "news", "kind": "rss", "url": "https://www.aljazeera.com/xml/rss/all.xml"},
     {"id": "gnews-reuters", "name": "Reuters(GNews)", "layer": 1, "tier": 1, "bucket": "news", "kind": "rss", "url": "https://news.google.com/rss/search?q=site:reuters.com+when:1d&hl=en-US&gl=US&ceid=US:en"},
     {"id": "techmeme", "name": "Techmeme", "layer": 1, "tier": 2, "bucket": "industry", "kind": "rss", "url": "https://www.techmeme.com/feed.xml"},
+    {"id": "tldr-ai", "name": "TLDR AI", "layer": 1, "tier": 2, "bucket": "industry", "kind": "rss", "url": "https://tldr.tech/api/rss/ai"},
     # --- Layer 2: Zero-Login Free Gap-Fillers (Community / Hot Stocks / Central Banks / Energy / Wire) ---
     {"id": "xueqiu-hotstock", "name": "雪球热股", "layer": 2, "tier": 2, "bucket": "stock", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=xueqiu-hotstock"},
     {"id": "gelonghui", "name": "格隆汇", "layer": 2, "tier": 2, "bucket": "stock", "kind": "newsnow", "url": "https://newsnow.busiyi.world/api/s?id=gelonghui"},
@@ -82,7 +89,7 @@ SOURCES: list[dict[str, Any]] = [
 
 TIER_BASE = {1: 30.0, 2: 22.0, 3: 15.0}
 
-# Routing keywords for refining default bucket assignment
+# Routing keywords (word-bounded for short English tokens)
 STOCK_HINTS = re.compile(
     r"(收购|并购|重组|回购|增持|减持|停牌|复牌|定增|中标|重大合同|退市|\*ST|财报|业绩预告|"
     r"预增|预亏|控股权|立案|处罚|分红|\bIPO\b|上市|港元|涨停|跌停|市值|盘前|盘后|"
@@ -123,18 +130,50 @@ STOP_TOKENS = {
 }
 
 
-def fetch_text(url: str, timeout: int = 8) -> str:
+def fetch_text(url: str, timeout: int = 8, extra_headers: dict[str, str] | None = None) -> str:
     ctx = ssl.create_default_context()
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
-        },
-    )
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json, application/rss+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
+        "Accept-Encoding": "gzip",
+    }
+    if extra_headers:
+        headers.update(extra_headers)
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
         raw = resp.read()
+        encoding = (resp.headers.get("Content-Encoding") or "").lower()
+        if "gzip" in encoding or raw[:2] == b"\x1f\x8b":
+            try:
+                raw = gzip.decompress(raw)
+            except Exception:
+                pass
     return raw.decode("utf-8", errors="ignore")
+
+
+def clean_plain_text(text: str, max_len: int = 240) -> str:
+    if not text:
+        return ""
+    t = html.unescape(text)
+    t = re.sub(r"<script[^>]*>.*?</script>", " ", t, flags=re.S | re.I)
+    t = re.sub(r"<style[^>]*>.*?</style>", " ", t, flags=re.S | re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) > max_len:
+        t = t[: max_len - 1].rstrip() + "…"
+    return t
+
+
+def format_cn_heat(num: Any, suffix: str = "热度") -> str:
+    try:
+        n = int(float(num))
+    except Exception:
+        return str(num).strip() if num else ""
+    if n <= 0:
+        return ""
+    if n >= 10000:
+        return f"{n / 10000:.1f}万{suffix}"
+    return f"{n}{suffix}"
 
 
 def parse_dt_to_bjt(val: Any) -> tuple[datetime | None, bool]:
@@ -153,7 +192,6 @@ def parse_dt_to_bjt(val: Any) -> tuple[datetime | None, bool]:
         return None, False
     if s.isdigit():
         return parse_dt_to_bjt(int(s))
-    # RFC 2822 (RSS pubDate)
     try:
         dt = email.utils.parsedate_to_datetime(s)
         if dt.tzinfo is None:
@@ -161,7 +199,6 @@ def parse_dt_to_bjt(val: Any) -> tuple[datetime | None, bool]:
         return dt.astimezone(BJT), True
     except Exception:
         pass
-    # ISO 8601 / Eastmoney format
     s_clean = re.sub(r":\d{3}$", "", s).replace("Z", "+00:00")
     for fmt in (
         "%Y-%m-%dT%H:%M:%S%z",
@@ -187,18 +224,43 @@ def parse_dt_to_bjt(val: Any) -> tuple[datetime | None, bool]:
 
 
 def clean_title(text: str) -> str:
-    t = html.unescape(text or "")
-    t = re.sub(r"<[^>]+>", " ", t)
-    t = re.sub(r"\s+", " ", t).strip()
-    # Strip trailing Google News publisher suffix like " - Reuters"
+    t = clean_plain_text(text, max_len=300)
     t = re.sub(r"\s+-\s+(Reuters|Bloomberg|Financial Times|AP News|The Associated Press|CNBC|BBC.*)$", "", t)
     return t
+
+
+def make_item(
+    src: dict[str, Any],
+    rank: int,
+    title: str,
+    url: str,
+    dt: datetime | None = None,
+    has_exact_minute: bool = False,
+    summary: str = "",
+    heat: str = "",
+    discussion_url: str = "",
+    bucket_override: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "source_id": src["id"],
+        "source_name": src["name"],
+        "layer": src["layer"],
+        "tier": src["tier"],
+        "default_bucket": bucket_override or src["bucket"],
+        "rank": rank,
+        "title": title,
+        "url": url,
+        "published_dt": dt,
+        "has_exact_minute": has_exact_minute,
+        "summary": clean_plain_text(summary, max_len=240),
+        "heat": heat.strip() if heat else "",
+        "discussion_url": discussion_url.strip() if discussion_url else "",
+    }
 
 
 def parse_rss(xml_text: str, src: dict[str, Any], max_items: int = 25) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     root = ET.fromstring(xml_text.strip())
-    # Handle RSS 2.0 (<item>) and Atom (<entry>)
     entries = root.findall(".//item")
     is_atom = False
     if not entries:
@@ -216,33 +278,36 @@ def parse_rss(xml_text: str, src: dict[str, Any], max_items: int = 25) -> list[d
                 or el.find("updated")
                 or el.find("published")
             )
+            desc_el = (
+                el.find("{http://www.w3.org/2005/Atom}summary")
+                or el.find("{http://www.w3.org/2005/Atom}content")
+                or el.find("summary")
+            )
             title = clean_title(title_el.text if title_el is not None else "")
             url = link_el.attrib.get("href", "") if link_el is not None else ""
             raw_date = date_el.text if date_el is not None else ""
+            raw_desc = desc_el.text if desc_el is not None else ""
         else:
             title_el = el.find("title")
             link_el = el.find("link")
             date_el = el.find("pubDate")
             if date_el is None:
                 date_el = el.find("{http://purl.org/dc/elements/1.1/}date")
+            desc_el = el.find("description")
+            if desc_el is None or not (desc_el.text or "").strip():
+                desc_el = el.find("{http://purl.org/rss/1.0/modules/content/}encoded")
             title = clean_title(title_el.text if title_el is not None else "")
             url = (link_el.text or "").strip() if link_el is not None else ""
             raw_date = date_el.text if date_el is not None else ""
+            raw_desc = desc_el.text if desc_el is not None else ""
         if not title or len(title) < 4:
             continue
+        # Avoid redundant Google News RSS descriptions that merely repeat the headline
+        summary = clean_plain_text(raw_desc, max_len=240)
+        if src["id"].startswith("gnews-") and summary and title[:30].lower() in summary.lower():
+            summary = ""
         dt, has_min = parse_dt_to_bjt(raw_date)
-        items.append({
-            "source_id": src["id"],
-            "source_name": src["name"],
-            "layer": src["layer"],
-            "tier": src["tier"],
-            "default_bucket": src["bucket"],
-            "rank": idx,
-            "title": title,
-            "url": url,
-            "published_dt": dt,
-            "has_exact_minute": has_min,
-        })
+        items.append(make_item(src, idx, title, url, dt, has_min, summary=summary))
     return items
 
 
@@ -252,26 +317,101 @@ def parse_newsnow(text: str, src: dict[str, Any], max_items: int = 30) -> list[d
     items: list[dict[str, Any]] = []
     for idx, it in enumerate(raw_items[:max_items], start=1):
         title = clean_title(it.get("title") or "")
-        extra_info = ""
-        if isinstance(it.get("extra"), dict) and it["extra"].get("info"):
-            extra_info = str(it["extra"]["info"]).strip()
+        extra = it.get("extra") if isinstance(it.get("extra"), dict) else {}
+        extra_info = str(extra.get("info") or "").strip()
+        extra_hover = str(extra.get("hover") or "").strip()
+        heat = ""
+        summary = ""
+        discussion_url = ""
+
         if src["id"] == "xueqiu-hotstock" and extra_info:
             title = f"{title}（雪球热股 {extra_info}）"
+            heat = extra_info
+        elif extra_info:
+            heat = extra_info
+
+        if extra_hover and extra_hover != title:
+            summary = extra_hover
+
+        url = it.get("url") or it.get("mobileUrl") or ""
+        if src["id"] == "hackernews" and it.get("id"):
+            discussion_url = f"https://news.ycombinator.com/item?id={it['id']}"
+        elif src["id"] in ("zhihu", "weibo", "bilibili-hot-search") and url:
+            discussion_url = url
+
         if not title or len(title) < 2:
             continue
         dt, has_min = parse_dt_to_bjt(it.get("pubDate"))
-        items.append({
-            "source_id": src["id"],
-            "source_name": src["name"],
-            "layer": src["layer"],
-            "tier": src["tier"],
-            "default_bucket": src["bucket"],
-            "rank": idx,
-            "title": title,
-            "url": it.get("url") or it.get("mobileUrl") or "",
-            "published_dt": dt,
-            "has_exact_minute": has_min,
-        })
+        items.append(
+            make_item(src, idx, title, url, dt, has_min, summary=summary, heat=heat, discussion_url=discussion_url)
+        )
+    return items
+
+
+def parse_weibo_direct(text: str, src: dict[str, Any], max_items: int = 30) -> list[dict[str, Any]]:
+    data = json.loads(text)
+    rows = data.get("data", {}).get("realtime") or []
+    items: list[dict[str, Any]] = []
+    for row in rows:
+        if row.get("is_ad"):
+            continue
+        word = clean_title(row.get("word") or row.get("note") or "")
+        if not word:
+            continue
+        rank = len(items) + 1
+        num = row.get("num") or row.get("raw_hot") or 0
+        tag = str(row.get("label_name") or row.get("icon_desc") or "").strip()
+        heat = format_cn_heat(num, suffix="")
+        if tag and heat:
+            heat = f"{heat}({tag})"
+        elif tag:
+            heat = tag
+        q = urllib.parse.quote(f"#{word}#")
+        url = f"https://s.weibo.com/weibo?q={q}&Refer=top"
+        items.append(make_item(src, rank, word, url, heat=heat, discussion_url=url))
+        if len(items) >= max_items:
+            break
+    return items
+
+
+def parse_tencent(text: str, src: dict[str, Any], max_items: int = 20) -> list[dict[str, Any]]:
+    data = json.loads(text)
+    tabs = data.get("data", {}).get("tabs") or []
+    articles = tabs[0].get("articleList", []) if tabs else []
+    items: list[dict[str, Any]] = []
+    for idx, art in enumerate(articles[:max_items], start=1):
+        title = clean_title(art.get("title") or "")
+        if not title:
+            continue
+        url = art.get("url") or (f"https://news.qq.com/rain/a/{art['id']}" if art.get("id") else "")
+        dt, has_min = parse_dt_to_bjt(art.get("publish_time") or art.get("timestamp"))
+        summary = art.get("abstract") or art.get("intro") or art.get("desc") or ""
+        rc = art.get("readCount") or art.get("commentNum") or ""
+        heat = format_cn_heat(rc, suffix="阅读") if rc else ""
+        items.append(make_item(src, idx, title, url, dt, has_min, summary=summary, heat=heat))
+    return items
+
+
+def parse_36kr(text: str, src: dict[str, Any], max_items: int = 25) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    # Match newsflash blocks: title link + optional item-desc
+    blocks = re.findall(
+        r'<a[^>]+class="[^"]*item-title[^"]*"[^>]+href="([^"]+)"[^>]*>(.*?)</a>(.*?)(?=<a[^>]+class="[^"]*item-title|$)',
+        text,
+        re.S,
+    )
+    for href, raw_t, tail in blocks:
+        title = clean_title(raw_t)
+        if not title or len(title) < 4 or title in seen:
+            continue
+        seen.add(title)
+        desc_m = re.search(r'class="[^"]*item-desc[^"]*"[^>]*>(.*?)</(?:div|p|span)>', tail, re.S)
+        summary = clean_plain_text(desc_m.group(1), max_len=240) if desc_m else ""
+        url = f"https://36kr.com{href}" if href.startswith("/") else href
+        items.append(make_item(src, len(items) + 1, title, url, summary=summary))
+        if len(items) >= max_items:
+            break
     return items
 
 
@@ -292,20 +432,11 @@ def parse_eastmoney(text: str, src: dict[str, Any]) -> list[dict[str, Any]]:
         stock_code = codes[0].get("stock_code", "") if codes else ""
         if stock_code and stock_code not in title:
             title = f"[{stock_code}] {title}"
+        cols = r.get("columns") or []
+        col_name = cols[0].get("column_name", "") if cols else ""
         dt, has_min = parse_dt_to_bjt(r.get("display_time") or r.get("eiTime") or r.get("notice_date"))
         url = f"https://data.eastmoney.com/notices/detail/{stock_code}/{art_code}.html" if stock_code and art_code else ""
-        items.append({
-            "source_id": src["id"],
-            "source_name": src["name"],
-            "layer": src["layer"],
-            "tier": src["tier"],
-            "default_bucket": "stock",
-            "rank": idx,
-            "title": title,
-            "url": url,
-            "published_dt": dt,
-            "has_exact_minute": has_min,
-        })
+        items.append(make_item(src, idx, title, url, dt, has_min, summary=col_name, bucket_override="stock"))
     return items
 
 
@@ -318,18 +449,8 @@ def parse_readhub(text: str, src: dict[str, Any], max_items: int = 25) -> list[d
         if not t or len(t) < 6 or t in seen:
             continue
         seen.add(t)
-        items.append({
-            "source_id": src["id"],
-            "source_name": src["name"],
-            "layer": src["layer"],
-            "tier": src["tier"],
-            "default_bucket": "industry",
-            "rank": len(items) + 1,
-            "title": t,
-            "url": f"https://readhub.cn{href.split('?')[0]}",
-            "published_dt": None,
-            "has_exact_minute": False,
-        })
+        url = f"https://readhub.cn{href.split('?')[0]}"
+        items.append(make_item(src, len(items) + 1, t, url, bucket_override="industry"))
         if len(items) >= max_items:
             break
     return items
@@ -343,18 +464,9 @@ def parse_bili_hotword(text: str, src: dict[str, Any]) -> list[dict[str, Any]]:
         if not t:
             continue
         q = urllib.parse.quote(t)
-        items.append({
-            "source_id": src["id"],
-            "source_name": src["name"],
-            "layer": src["layer"],
-            "tier": src["tier"],
-            "default_bucket": "social",
-            "rank": idx,
-            "title": t,
-            "url": f"https://search.bilibili.com/all?keyword={q}",
-            "published_dt": None,
-            "has_exact_minute": False,
-        })
+        url = f"https://search.bilibili.com/all?keyword={q}"
+        heat = format_cn_heat(row.get("heat_score"), suffix="热度")
+        items.append(make_item(src, idx, t, url, heat=heat, discussion_url=url, bucket_override="social"))
     return items
 
 
@@ -366,24 +478,22 @@ def parse_v2ex(text: str, src: dict[str, Any]) -> list[dict[str, Any]]:
         if not t:
             continue
         dt, has_min = parse_dt_to_bjt(row.get("created"))
-        items.append({
-            "source_id": src["id"],
-            "source_name": src["name"],
-            "layer": src["layer"],
-            "tier": src["tier"],
-            "default_bucket": "social",
-            "rank": idx,
-            "title": t,
-            "url": row.get("url") or "",
-            "published_dt": dt,
-            "has_exact_minute": has_min,
-        })
+        url = row.get("url") or ""
+        replies = row.get("replies")
+        heat = f"{replies}回复" if replies else ""
+        summary = row.get("content") or ""
+        items.append(make_item(src, idx, t, url, dt, has_min, summary=summary, heat=heat, discussion_url=url))
     return items
 
 
 def fetch_one_source(src: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], str | None]:
     try:
-        body = fetch_text(src["url"], timeout=9)
+        extra_headers = None
+        if src["kind"] == "tencent":
+            extra_headers = {"Referer": "https://news.qq.com/"}
+        elif src["kind"] == "weibo_direct":
+            extra_headers = {"Referer": "https://weibo.com/"}
+        body = fetch_text(src["url"], timeout=9, extra_headers=extra_headers)
         kind = src["kind"]
         if kind == "newsnow":
             items = parse_newsnow(body, src)
@@ -397,6 +507,12 @@ def fetch_one_source(src: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str
             items = parse_bili_hotword(body, src)
         elif kind == "v2ex":
             items = parse_v2ex(body, src)
+        elif kind == "weibo_direct":
+            items = parse_weibo_direct(body, src)
+        elif kind == "tencent":
+            items = parse_tencent(body, src)
+        elif kind == "36kr":
+            items = parse_36kr(body, src)
         else:
             items = []
         return src, items, None
@@ -404,11 +520,41 @@ def fetch_one_source(src: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str
         return src, [], f"{type(exc).__name__}: {str(exc)[:100]}"
 
 
+def fetch_article_excerpt(url: str, max_len: int = 380) -> str:
+    """On-demand lightweight article excerpt extraction (stdlib only, 5s timeout, graceful skip)."""
+    if not url or not url.startswith("http"):
+        return ""
+    skip_hosts = ("news.google.com", "s.weibo.com", "search.bilibili.com", "www.baidu.com", "www.douyin.com", "xueqiu.com")
+    if any(h in url for h in skip_hosts):
+        return ""
+    try:
+        html_text = fetch_text(url, timeout=5)
+        # Prefer meta description + leading <p> paragraphs
+        meta_m = re.search(
+            r'<meta[^>]+(?:name|property)=["\'](?:description|og:description)["\'][^>]+content=["\']([^"\']{20,})["\']',
+            html_text,
+            re.I,
+        )
+        meta_desc = clean_plain_text(meta_m.group(1), max_len=200) if meta_m else ""
+        paras = re.findall(r"<p[^>]*>(.*?)</p>", html_text, re.S | re.I)
+        good_paras: list[str] = []
+        for raw_p in paras:
+            cp = clean_plain_text(raw_p, max_len=240)
+            if len(cp) >= 35 and not re.search(r"(cookie|subscribe|sign in|版权所有|扫码下载|免责声明)", cp, re.I):
+                good_paras.append(cp)
+            if sum(len(x) for x in good_paras) >= max_len:
+                break
+        if good_paras:
+            combined = " ".join(good_paras)
+            return combined[: max_len - 1].rstrip() + "…" if len(combined) > max_len else combined
+        return meta_desc
+    except Exception:
+        return ""
+
+
 def extract_tokens(title: str) -> set[str]:
     low = title.lower()
-    # English/numeric tokens (>=2 chars)
     en_tokens = {w for w in re.findall(r"[a-z0-9][a-z0-9\.\-\+]{1,}", low) if w not in STOP_TOKENS}
-    # Chinese character bigrams
     zh_runs = re.findall(r"[\u4e00-\u9fff]+", title)
     zh_bigrams: set[str] = set()
     for run in zh_runs:
@@ -438,18 +584,17 @@ def is_similar(t1: str, tok1: set[str], t2: str, tok2: set[str]) -> bool:
 def choose_bucket(cluster: dict[str, Any]) -> str:
     title = cluster["title"]
     src_ids = {m["source_id"] for m in cluster["members"]}
-    social_only_sources = {"zhihu", "weibo", "douyin", "bilibili-hot-search", "bili-hotword", "baidu", "v2ex-hot", "gnews-xhs"}
-    # Pure social platform trend without financial/wire coverage -> social
+    social_only_sources = {
+        "zhihu", "weibo", "weibo-direct", "douyin",
+        "bilibili-hot-search", "bili-hotword", "baidu", "v2ex-hot", "gnews-xhs",
+    }
     if src_ids.issubset(social_only_sources):
         return "social"
-    # Eastmoney announcements / Xueqiu hotstock -> stock unless pure macro
     if "eastmoney-ann" in src_ids or "xueqiu-hotstock" in src_ids:
         return "stock"
-    # Central banks / OilPrice -> macro
     if "fed-press" in src_ids or "ecb-press" in src_ids or "oilprice" in src_ids:
         return "macro"
 
-    # Weighted vote from default buckets + keyword refinement
     votes: dict[str, float] = {"macro": 0.0, "industry": 0.0, "stock": 0.0, "news": 0.0, "social": 0.0}
     for m in cluster["members"]:
         votes[m["default_bucket"]] += (4 - m["tier"])
@@ -467,7 +612,7 @@ def choose_bucket(cluster: dict[str, Any]) -> str:
 
 
 def source_family(source_id: str) -> str:
-    for prefix in ("cls-", "wallstreetcn-", "readhub-", "bbc-", "cnbc-", "bili"):
+    for prefix in ("cls-", "wallstreetcn-", "readhub-", "bbc-", "cnbc-", "bili", "weibo"):
         if source_id.startswith(prefix):
             return prefix.rstrip("-")
     return source_id
@@ -503,11 +648,12 @@ def main() -> int:
     now_bjt = datetime.now(BJT)
     default_cutoff = now_bjt.strftime("%Y-%m-%d 08:00")
 
-    parser = argparse.ArgumentParser(description="Fetch, filter, cluster, and rank daily briefing news pool.")
+    parser = argparse.ArgumentParser(description="Fetch, filter, cluster, and rank daily briefing news pool (v2).")
     parser.add_argument("--cutoff", default=default_cutoff, help='BJT cutoff time "YYYY-MM-DD HH:MM" (default: today 08:00 BJT)')
     parser.add_argument("--window-hours", type=int, default=28, help="Lookback window in hours before cutoff (default: 28)")
     parser.add_argument("--strict-cutoff", action="store_true", help="Drop items whose explicit timestamp is strictly after cutoff")
     parser.add_argument("--top-per-bucket", type=int, default=22, help="Top N clustered candidates per bucket")
+    parser.add_argument("--deep-top", type=int, default=10, help="Fetch article body excerpts for up to N top-scored clusters lacking rich summaries (0 to disable)")
     parser.add_argument("--out-json", default="", help="Optional path to write full structured JSON pool")
     parser.add_argument("--out-md", default="", help="Optional path to write concise Markdown digest")
     args = parser.parse_args()
@@ -518,7 +664,7 @@ def main() -> int:
     all_items: list[dict[str, Any]] = []
     health: list[dict[str, Any]] = []
 
-    with ThreadPoolExecutor(max_workers=14) as pool:
+    with ThreadPoolExecutor(max_workers=16) as pool:
         futs = [pool.submit(fetch_one_source, s) for s in SOURCES]
         for fut in as_completed(futs):
             src, items, err = fut.result()
@@ -535,7 +681,6 @@ def main() -> int:
 
     health.sort(key=lambda x: (x["layer"], x["tier"], x["id"]))
 
-    # Filter by time window (items without explicit timestamps are retained from live hot boards)
     filtered: list[dict[str, Any]] = []
     dropped_future = 0
     dropped_stale = 0
@@ -551,7 +696,6 @@ def main() -> int:
         it["tokens"] = extract_tokens(it["title"])
         filtered.append(it)
 
-    # Sort before greedy clustering: Tier 1 first, then better rank
     filtered.sort(key=lambda x: (x["tier"], x["layer"], x["rank"]))
 
     clusters: list[dict[str, Any]] = []
@@ -564,7 +708,6 @@ def main() -> int:
         if matched is not None:
             matched["members"].append(it)
             matched["tokens"] |= it["tokens"]
-            # Prefer cleaner/more descriptive Chinese or Tier-1 headline
             if it["tier"] < matched["best_tier"]:
                 matched["best_tier"] = it["tier"]
                 matched["title"] = it["title"]
@@ -580,7 +723,6 @@ def main() -> int:
     for c in clusters:
         bucket = choose_bucket(c)
         score = score_cluster(c, bucket)
-        # Pick best verified timestamp (preferring Tier-1 / earliest exact minute)
         dated = [m for m in c["members"] if m["published_dt"] is not None]
         dated.sort(key=lambda m: (m["tier"], m["published_dt"]))
         best_dt = dated[0]["published_dt"] if dated else None
@@ -588,29 +730,76 @@ def main() -> int:
 
         uniq_sources: list[str] = []
         urls: list[str] = []
+        heats: list[str] = []
+        discussion_urls: list[str] = []
+        summaries: list[str] = []
+
         for m in c["members"]:
             if m["source_name"] not in uniq_sources:
                 uniq_sources.append(m["source_name"])
             if m["url"] and m["url"] not in urls and len(urls) < 3:
                 urls.append(m["url"])
+            if m.get("heat"):
+                h_tag = f"{m['source_name']}:{m['heat']}"
+                if h_tag not in heats and len(heats) < 3:
+                    heats.append(h_tag)
+            if m.get("discussion_url") and m["discussion_url"] not in discussion_urls and len(discussion_urls) < 2:
+                discussion_urls.append(m["discussion_url"])
+            if m.get("summary"):
+                summaries.append(m["summary"])
+
+        # Pick longest informative summary
+        best_summary = max(summaries, key=len) if summaries else ""
+        distinct_families = len({source_family(m["source_id"]) for m in c["members"]})
 
         buckets[bucket].append({
             "title": c["title"],
             "bucket": bucket,
             "score": score,
             "best_tier": c["best_tier"],
-            "source_count": len(uniq_sources),
+            "source_count": distinct_families,
             "sources": uniq_sources,
             "best_rank": min(m["rank"] for m in c["members"]),
             "published_bjt": best_dt.strftime("%Y-%m-%d %H:%M BJT") if best_dt else None,
             "tier1_exact_time": has_exact_min,
+            "heat": " / ".join(heats) if heats else "",
+            "summary": best_summary,
+            "excerpt": "",
             "urls": urls,
+            "discussion_urls": discussion_urls,
             "alt_titles": [m["title"] for m in c["members"][1:4] if m["title"] != c["title"]],
         })
 
     for b in buckets:
         buckets[b].sort(key=lambda x: (-x["score"], -x["source_count"], x["best_rank"]))
         buckets[b] = buckets[b][: args.top_per_bucket]
+
+    # On-demand deep excerpt extraction for top clusters lacking rich summaries
+    deep_fetched = 0
+    if args.deep_top > 0:
+        deep_candidates: list[dict[str, Any]] = []
+        for b in ("macro", "industry", "stock", "news", "social"):
+            added = 0
+            for item in buckets[b]:
+                if len(item["summary"]) < 60 and item["urls"]:
+                    deep_candidates.append(item)
+                    added += 1
+                if added >= max(2, args.deep_top // 5):
+                    break
+        deep_candidates = deep_candidates[: args.deep_top]
+
+        def _fetch_for(it: dict[str, Any]) -> tuple[dict[str, Any], str]:
+            for u in it["urls"]:
+                ex = fetch_article_excerpt(u)
+                if ex:
+                    return it, ex
+            return it, ""
+
+        with ThreadPoolExecutor(max_workers=8) as dpool:
+            for it, ex in dpool.map(_fetch_for, deep_candidates):
+                if ex:
+                    it["excerpt"] = ex
+                    deep_fetched += 1
 
     ok_sources = [h for h in health if h["ok"]]
     failed_sources = [h for h in health if not h["ok"]]
@@ -629,6 +818,7 @@ def main() -> int:
             "dropped_future": dropped_future,
             "dropped_stale": dropped_stale,
             "global_clusters": len(clusters),
+            "deep_excerpts_fetched": deep_fetched,
         },
         "failed_sources": failed_sources,
         "buckets": buckets,
@@ -639,10 +829,9 @@ def main() -> int:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Render concise Markdown digest
     lines = [
-        f"# DailyFinanceNews Deterministic Candidate Pool ({cutoff_dt.strftime('%Y-%m-%d')} 08:00 BJT)",
-        f"- Sources OK: **{len(ok_sources)}/{len(health)}** | Raw: {len(all_items)} | In-Window: {len(filtered)} (dropped future={dropped_future}, stale={dropped_stale}) | Global Unique Clusters: **{len(clusters)}**",
+        f"# DailyFinanceNews Deterministic Candidate Pool v2 ({cutoff_dt.strftime('%Y-%m-%d')} 08:00 BJT)",
+        f"- Sources OK: **{len(ok_sources)}/{len(health)}** | Raw: {len(all_items)} | In-Window: {len(filtered)} (dropped future={dropped_future}, stale={dropped_stale}) | Global Unique Clusters: **{len(clusters)}** | Deep Excerpts: **{deep_fetched}**",
     ]
     if failed_sources:
         lines.append("- Failed sources (backfill via google_search if needed): " + ", ".join(f"{f['name']}({f['error']})" for f in failed_sources))
@@ -657,12 +846,19 @@ def main() -> int:
         lines.append(f"\n## {label} (Top {len(buckets[bname])})")
         for idx, item in enumerate(buckets[bname], start=1):
             t_str = f" | {item['published_bjt']}" if item["published_bjt"] else ""
+            h_str = f" | 🔥 {item['heat']}" if item["heat"] else ""
             src_str = ", ".join(item["sources"][:4])
             url_str = f" | {item['urls'][0]}" if item["urls"] else ""
             lines.append(
                 f"{idx:2d}. [S={item['score']:.1f} | T{item['best_tier']} | x{item['source_count']}] {item['title']} "
-                f"({src_str}{t_str}){url_str}"
+                f"({src_str}{t_str}{h_str}){url_str}"
             )
+            detail = item["summary"] or item["excerpt"]
+            if detail:
+                tag = "摘要" if item["summary"] else "正文摘录"
+                lines.append(f"    - {tag}: {detail}")
+            if item["discussion_urls"] and (not item["urls"] or item["discussion_urls"][0] != item["urls"][0]):
+                lines.append(f"    - 讨论链接: {item['discussion_urls'][0]}")
 
     md_text = "\n".join(lines) + "\n"
     if args.out_md:
