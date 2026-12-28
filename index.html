@@ -1755,7 +1755,7 @@
       const weightBox = document.getElementById("modalWeightBox");
       if (typeof item.weight === "number" && item.weightNote) {
         weightBox.style.display = "block";
-        weightBox.innerHTML = `<strong>自建权重 ${item.weight}/100：</strong>${escapeHtml(item.weightNote)}`;
+        weightBox.innerHTML = `<strong>权重 ${item.weight}/100：</strong>${escapeHtml(item.weightNote)}`;
       } else {
         weightBox.style.display = "none";
       }
@@ -2059,7 +2059,7 @@
 
         // 自建权重说明条（新闻 / 社会热点）
         if (typeof item.weight === "number" && item.weightNote) {
-          const wText = `自建权重 ${item.weight}/100：${item.weightNote}`;
+          const wText = `权重 ${item.weight}/100：${item.weightNote}`;
           ctx.font = `500 13.5px ${FONT_STACK}`;
           const wLines = wrapCanvasLines(ctx, wText, CONTENT_W - 28);
           const wBoxH = wLines.length * 22 + 20;
@@ -2343,7 +2343,7 @@
         `出处：${item.originalSource}`
       ];
       if (typeof item.weight === "number") {
-        lines.push(`自建权重：${item.weight}/100（${item.weightNote || ""}）`);
+        lines.push(`权重：${item.weight}/100（${item.weightNote || ""}）`);
       }
       lines.push(
         `核心要点：${item.takeaway}`,
