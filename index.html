@@ -1904,46 +1904,78 @@
       const CARD_Y = OUTER_PAD;
       const CARD_W = W - OUTER_PAD * 2;
       const CARD_H = H - OUTER_PAD * 2;
-      const INNER_PAD_X = 38;
+      const INNER_PAD_X = 32;
       const CONTENT_X = CARD_X + INNER_PAD_X;
       const CONTENT_W = CARD_W - INNER_PAD_X * 2;
 
       const tierTitle = TIER_TITLE_MAP[item.tier] || item.tierName || "";
       const editionStr = `${(BRIEFING && BRIEFING.editionDate) || ""}`.trim();
-      const commentaryLabel = item.tier === "social"
-        ? "舆论焦点："
-        : item.tier === "news"
-          ? "后续关注："
-          : "市场影响：";
 
-      // 分享卡片精炼正文：优先使用摘要 summary，缺失时兜底取首段正文
-      let summaryText = stripHtmlText(item.summary || "");
-      if (!summaryText && Array.isArray(item.paragraphs)) {
+      // 尽可能保留原有完整正文段落（去除 h4 小标题以节约纵向空间，缺失时兜底用 summary）
+      const bodyParas = [];
+      if (Array.isArray(item.paragraphs)) {
         for (const rawP of item.paragraphs) {
           const t = String(rawP || "").trim();
-          if (t && !/^<h4>/i.test(t)) {
-            summaryText = stripHtmlText(t);
-            if (summaryText) break;
-          }
+          if (!t || /^<h4>/i.test(t)) continue;
+          const clean = stripHtmlText(t);
+          if (clean) bodyParas.push(clean);
         }
       }
+      if (!bodyParas.length && item.summary) {
+        const s = stripHtmlText(item.summary);
+        if (s) bodyParas.push(s);
+      }
 
-      // 将「核心要点」与「舆论焦点 / 市场影响 / 后续关注」合并为一段
+      // 将「核心要点」与「舆论焦点 / 市场影响 / 后续关注」合并去重，精简为单段「焦点：」
       function ensureEndPunct(str) {
         const s = String(str || "").trim();
         if (!s) return "";
         return /[。！？；.!?;]$/.test(s) ? s : s + "。";
       }
-      const takeawayClean = stripHtmlText(item.takeaway || "");
-      const impactClean = stripHtmlText(item.impact || "");
-      let combinedHighlight = "";
-      if (takeawayClean && impactClean) {
-        combinedHighlight = `核心要点：${ensureEndPunct(takeawayClean)}${commentaryLabel}${ensureEndPunct(impactClean)}`;
-      } else if (takeawayClean) {
-        combinedHighlight = `核心要点：${ensureEndPunct(takeawayClean)}`;
-      } else if (impactClean) {
-        combinedHighlight = `${commentaryLabel}${ensureEndPunct(impactClean)}`;
+      function textBigrams(str) {
+        const set = new Set();
+        const c = String(str || "").replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, "").toLowerCase();
+        for (let i = 0; i < c.length - 1; i++) set.add(c.slice(i, i + 2));
+        return set;
       }
+      function textChars(str) {
+        const set = new Set();
+        const c = String(str || "").replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, "").toLowerCase();
+        for (const ch of c) set.add(ch);
+        return set;
+      }
+      function setOverlap(a, b) {
+        if (!a.size || !b.size) return 0;
+        let hit = 0;
+        for (const x of a) if (b.has(x)) hit++;
+        return hit / Math.min(a.size, b.size);
+      }
+      function buildConciseFocus() {
+        const tk = stripHtmlText(item.takeaway || "").replace(/[。！？；.!?;]+$/, "");
+        const imp = stripHtmlText(item.impact || "").replace(/[。！？；.!?;]+$/, "");
+        if (!tk && !imp) return "";
+        if (!tk) return `焦点：${ensureEndPunct(imp)}`;
+        if (!imp) return `焦点：${ensureEndPunct(tk)}`;
+
+        const tkBi = textBigrams(tk);
+        const tkCh = textChars(tk);
+        const impClauses = imp.split(/[，；。]+/).map(s => s.trim()).filter(Boolean);
+        const novel = [];
+        for (const cl of impClauses) {
+          const biOv = setOverlap(textBigrams(cl), tkBi);
+          const chOv = setOverlap(textChars(cl), tkCh);
+          if (biOv < 0.15 && chOv < 0.32) novel.push(cl);
+        }
+        let merged = tk;
+        if (novel.length) {
+          const extra = novel.join("，");
+          if (merged.length + extra.length + 1 <= 82) {
+            merged = `${merged}；${extra}`;
+          }
+        }
+        return `焦点：${ensureEndPunct(merged)}`;
+      }
+      const focusText = buildConciseFocus();
 
       // 顶部胶囊（不含综合权重胶囊）
       const badges = [];
@@ -1989,27 +2021,28 @@
       }
 
       function computePlan(ctx, scale) {
-        const headerH = 26 + 30 + 18;
-        const titleFs = Math.round(32 * scale * 10) / 10;
-        const titleLH = Math.round(45 * scale);
-        const sumFs = Math.round(25 * scale * 10) / 10;
-        const sumLH = Math.round(42 * scale);
-        const hlFs = Math.round(22 * scale * 10) / 10;
-        const hlLH = Math.round(36 * scale);
-        const chipFs = Math.round(15.5 * scale * 10) / 10;
-        const chipH = Math.round(30 * scale);
-        const footMetaFs = Math.round(15 * scale * 10) / 10;
+        const headerH = 22 + 28 + 14;
+        const titleFs = Math.round(29.5 * scale * 10) / 10;
+        const titleLH = Math.round(40 * scale);
+        const bodyFs = Math.round(22.5 * scale * 10) / 10;
+        const bodyLH = Math.round(35.5 * scale);
+        const paraGap = Math.round(11 * scale);
+        const focusFs = Math.round(20.5 * scale * 10) / 10;
+        const focusLH = Math.round(32 * scale);
+        const chipFs = Math.round(15 * scale * 10) / 10;
+        const chipH = Math.round(28 * scale);
+        const footMetaFs = Math.round(14.5 * scale * 10) / 10;
 
-        // 1. 顶部胶囊与发布时间强制同行显示（空间紧张时自动微调字号，不换行）
-        let badgeFs = Math.round(15.5 * scale * 10) / 10;
-        let badgePadX = Math.round(10 * scale);
-        let badgeGap = Math.round(8 * scale);
-        let badgeH = Math.round(30 * scale);
+        // 1. 顶部胶囊与发布时间强制同一行显示
+        let badgeFs = Math.round(15 * scale * 10) / 10;
+        let badgePadX = Math.round(9 * scale);
+        let badgeGap = Math.round(7 * scale);
+        let badgeH = Math.max(24, Math.round(28 * scale));
         let badgeLayouts = [];
         let timeLayout = null;
-        for (let tryFs = badgeFs; tryFs >= 11.5; tryFs = Math.round((tryFs - 0.5) * 10) / 10) {
+        for (let tryFs = badgeFs; tryFs >= 11; tryFs = Math.round((tryFs - 0.5) * 10) / 10) {
           const ratio = tryFs / badgeFs;
-          const padX = Math.max(7, Math.round(badgePadX * ratio));
+          const padX = Math.max(6, Math.round(badgePadX * ratio));
           const gap = Math.max(5, Math.round(badgeGap * ratio));
           let totalW = 0;
           const candLayouts = [];
@@ -2024,9 +2057,9 @@
             ctx.font = `500 ${tryFs}px ${FONT_STACK}`;
             tw = ctx.measureText(item.time).width;
           }
-          const needW = totalW + (item.time ? tw + 4 : -gap);
+          const needW = totalW + (item.time ? tw + 6 : -gap);
           badgeFs = tryFs;
-          badgeH = Math.max(24, Math.round(tryFs * 1.9));
+          badgeH = Math.max(23, Math.round(tryFs * 1.85));
           badgeLayouts = candLayouts;
           timeLayout = item.time ? { text: item.time, x: CONTENT_X + CONTENT_W - tw } : null;
           if (needW <= CONTENT_W) break;
@@ -2038,56 +2071,59 @@
         const titleLines = wrapCanvasLines(ctx, item.title || "", CONTENT_W);
         const titleBlockH = titleLines.length * titleLH;
 
-        // 3. 精炼摘要正文（参考微信读书画线句排版，字号柔和清晰）
-        ctx.font = `400 ${sumFs}px ${FONT_STACK}`;
-        const sumLines = summaryText ? wrapCanvasLines(ctx, summaryText, CONTENT_W) : [];
-        const sumBlockH = sumLines.length * sumLH;
+        // 3. 完整正文段落（铺满版面主体）
+        ctx.font = `400 ${bodyFs}px ${FONT_STACK}`;
+        const paraLineGroups = bodyParas.map(p => wrapCanvasLines(ctx, p, CONTENT_W));
+        let parasBlockH = 0;
+        paraLineGroups.forEach((lines, idx) => {
+          parasBlockH += lines.length * bodyLH + (idx < paraLineGroups.length - 1 ? paraGap : 0);
+        });
 
-        // 4. 合并后的「核心要点 + 舆论焦点 / 市场影响」统一强调盒
-        let hlLines = [];
-        let hlBoxH = 0;
-        if (combinedHighlight) {
-          ctx.font = `500 ${hlFs}px ${FONT_STACK}`;
-          hlLines = wrapCanvasLines(ctx, combinedHighlight, CONTENT_W - 38);
-          hlBoxH = hlLines.length * hlLH + Math.round(28 * scale);
+        // 4. 精简「焦点：」强调盒
+        let focusLines = [];
+        let focusBoxH = 0;
+        if (focusText) {
+          ctx.font = `500 ${focusFs}px ${FONT_STACK}`;
+          focusLines = wrapCanvasLines(ctx, focusText, CONTENT_W - 34);
+          focusBoxH = focusLines.length * focusLH + Math.round(22 * scale);
         }
 
-        // 5. 底栏（标签胶囊；非社会热点仅保留精简出处，彻底移除底部品牌/日期落款行）
+        // 5. 底栏（标签胶囊；非社会热点仅保留精简出处，无品牌/日期落款行）
         const chipLayouts = [];
         let chipPrefixW = 0;
         let chipsBlockH = 0;
-        const chipRowGap = Math.round(8 * scale);
+        const chipRowGap = Math.round(7 * scale);
         if (chips.length) {
           ctx.font = `600 ${chipFs}px ${FONT_STACK}`;
           chipPrefixW = ctx.measureText(chipPrefix + "：").width;
           let cx = CONTENT_X + chipPrefixW + 6;
           let cRow = 0;
           for (const c of chips) {
-            const cw = ctx.measureText(c.text).width + Math.round(18 * scale);
+            const cw = ctx.measureText(c.text).width + Math.round(16 * scale);
             if (cx > CONTENT_X && cx + cw > CONTENT_X + CONTENT_W) {
               cx = CONTENT_X;
               cRow++;
             }
             chipLayouts.push({ ...c, x: cx, row: cRow, w: cw });
-            cx += cw + Math.round(8 * scale);
+            cx += cw + Math.round(7 * scale);
           }
           chipsBlockH = (cRow + 1) * chipH + cRow * chipRowGap;
         }
         const showSourceRow = item.tier !== "social";
-        const footTopGap = Math.round(16 * scale);
-        const footMetaH = showSourceRow ? Math.round(22 * scale) : 0;
-        const footBottomPad = 24;
+        const footTopGap = Math.round(12 * scale);
+        const footMetaH = showSourceRow ? Math.round(20 * scale) : 0;
+        const footBottomPad = 18;
         const footerH = footTopGap +
-          (chipsBlockH ? chipsBlockH + (showSourceRow ? Math.round(10 * scale) : 0) : 0) +
+          (chipsBlockH ? chipsBlockH + (showSourceRow ? Math.round(8 * scale) : 0) : 0) +
           footMetaH + footBottomPad;
 
-        const baseGapBadges = Math.round(20 * scale);
-        const baseGapTitle = Math.round(22 * scale);
-        const baseGapSum = sumBlockH ? Math.round(22 * scale) : 0;
-        const baseGapHl = hlBoxH ? Math.round(18 * scale) : 0;
+        const baseGapBadges = Math.round(14 * scale);
+        const baseGapTitle = Math.round(15 * scale);
+        const baseGapParas = parasBlockH ? Math.round(15 * scale) : 0;
+        const baseGapFocus = focusBoxH ? Math.round(12 * scale) : 0;
 
         const bodyH = headerH + badgesBlockH + baseGapBadges + titleBlockH + baseGapTitle +
-          sumBlockH + baseGapSum + hlBoxH + baseGapHl;
+          parasBlockH + baseGapParas + focusBoxH + baseGapFocus;
         const usedH = bodyH + footerH;
         const freeH = CARD_H - usedH;
 
@@ -2095,11 +2131,11 @@
           scale, headerH,
           badgeFs, badgeH, badgeLayouts, timeLayout, badgesBlockH,
           titleFs, titleLH, titleLines, titleBlockH,
-          sumFs, sumLH, sumLines, sumBlockH,
-          hlFs, hlLH, hlLines, hlBoxH,
+          bodyFs, bodyLH, paraGap, paraLineGroups, parasBlockH,
+          focusFs, focusLH, focusLines, focusBoxH,
           chipFs, chipH, chipRowGap, chipPrefixW, chipLayouts, chipsBlockH,
           showSourceRow, footMetaFs, footTopGap, footMetaH, footBottomPad, footerH,
-          baseGapBadges, baseGapTitle, baseGapSum, baseGapHl,
+          baseGapBadges, baseGapTitle, baseGapParas, baseGapFocus,
           usedH, freeH
         };
       }
@@ -2107,11 +2143,11 @@
       const measureCanvas = document.createElement("canvas");
       const mctx = measureCanvas.getContext("2d");
 
-      // 在固定 3:2 画布内匹配舒朗字号（默认 1.0，仅内容极长时微调，保证零溢出）
+      // 在固定 3:2 画布内以 0.01 精度自动匹配最大舒朗字号，确保完整内容填满版面且零溢出
       let plan = null;
-      for (let s = 1.0; s >= 0.72; s -= 0.02) {
+      for (let s = 1.08; s >= 0.72; s -= 0.01) {
         const cand = computePlan(mctx, Math.round(s * 100) / 100);
-        if (cand.freeH >= 16) {
+        if (cand.freeH >= 10) {
           plan = cand;
           break;
         }
@@ -2152,38 +2188,41 @@
       ctx.fillRect(CARD_X, CARD_Y, CARD_W, 6);
       ctx.restore();
 
-      // 富余留白柔和分配到上下与主区块间距，避免内容偏上或底部大块留白
-      const slack = Math.max(0, Math.min(plan.freeH - 20, 220));
-      const padTop = Math.round(slack * 0.14);
-      const padA = Math.round(slack * 0.18);
-      const padB = Math.round(slack * 0.24);
-      const padC = Math.round(slack * 0.24);
+      // 将少量富余空间均匀分配到段间与区块间距，使整个 3:2 版面饱满匀称
+      const slack = Math.max(0, Math.min(plan.freeH - 10, 140));
+      const padTop = Math.round(slack * 0.10);
+      const padA = Math.round(slack * 0.16);
+      const padB = Math.round(slack * 0.22);
+      const padParaExtra = plan.paraLineGroups.length > 1
+        ? Math.round((slack * 0.24) / (plan.paraLineGroups.length - 1))
+        : 0;
+      const padC = Math.round(slack * 0.20);
 
-      let y = CARD_Y + 26;
+      let y = CARD_Y + 22;
 
       // 报头
-      ctx.font = `700 20px ${FONT_STACK}`;
+      ctx.font = `700 19.5px ${FONT_STACK}`;
       ctx.fillStyle = "#14161a";
       ctx.textBaseline = "middle";
       ctx.fillText("每日综合与财经早报", CONTENT_X, y + 10);
 
       const brandW = ctx.measureText("每日综合与财经早报").width;
-      ctx.font = `600 11.5px ${FONT_STACK}`;
+      ctx.font = `600 11px ${FONT_STACK}`;
       ctx.fillStyle = "#436fb5";
       ctx.fillText("DAILY BRIEFING", CONTENT_X + brandW + 10, y + 11);
 
       if (editionStr) {
-        ctx.font = `500 15.5px ${FONT_STACK}`;
+        ctx.font = `500 15px ${FONT_STACK}`;
         ctx.fillStyle = "#5d616e";
         const ew = ctx.measureText(editionStr).width;
         ctx.fillText(editionStr, CONTENT_X + CONTENT_W - ew, y + 10);
       }
-      y += 30;
+      y += 28;
 
       // 报眉分隔线
       ctx.fillStyle = "rgba(18, 19, 23, 0.10)";
       ctx.fillRect(CONTENT_X, y, CONTENT_W, 1);
-      y += 18 + padTop;
+      y += 14 + padTop;
 
       // 板块 / 市场胶囊 与 发布时间 同一行展示
       for (const b of plan.badgeLayouts) {
@@ -2212,66 +2251,53 @@
       });
       y += plan.titleBlockH + plan.baseGapTitle + padB;
 
-      // 精炼摘要正文
-      if (plan.sumLines.length) {
-        ctx.font = `400 ${plan.sumFs}px ${FONT_STACK}`;
+      // 完整正文段落
+      if (plan.paraLineGroups.length) {
+        ctx.font = `400 ${plan.bodyFs}px ${FONT_STACK}`;
         ctx.fillStyle = "#22252b";
         ctx.textBaseline = "top";
-        plan.sumLines.forEach((line, idx) => {
-          ctx.fillText(line, CONTENT_X, y + idx * plan.sumLH);
+        plan.paraLineGroups.forEach((lines, pIdx) => {
+          lines.forEach((line, lIdx) => {
+            ctx.fillText(line, CONTENT_X, y + lIdx * plan.bodyLH);
+          });
+          y += lines.length * plan.bodyLH;
+          if (pIdx < plan.paraLineGroups.length - 1) {
+            y += plan.paraGap + padParaExtra;
+          }
         });
-        y += plan.sumBlockH + plan.baseGapSum + padC;
+        y += plan.baseGapParas + padC;
       }
 
-      // 合并后的「核心要点 + 舆论焦点 / 市场影响」单段强调盒
-      if (plan.hlBoxH) {
-        drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, plan.hlBoxH, 10);
+      // 精简「焦点：」强调盒
+      if (plan.focusBoxH) {
+        drawRoundedRectPath(ctx, CONTENT_X, y, CONTENT_W, plan.focusBoxH, 10);
         ctx.fillStyle = "rgba(67, 111, 181, 0.072)";
         ctx.fill();
         ctx.fillStyle = "#436fb5";
-        drawRoundedRectPath(ctx, CONTENT_X, y, 5, plan.hlBoxH, 2.5);
+        drawRoundedRectPath(ctx, CONTENT_X, y, 5, plan.focusBoxH, 2.5);
         ctx.fill();
 
         ctx.textBaseline = "top";
-        const hlTopY = y + Math.round(15 * plan.scale);
-        const leadTokens = ["核心要点：", commentaryLabel];
-        plan.hlLines.forEach((line, idx) => {
-          const ly = hlTopY + idx * plan.hlLH;
-          let curX = CONTENT_X + 20;
-          let rem = line;
-          while (rem.length > 0) {
-            let foundPos = -1;
-            let foundTok = "";
-            for (const tok of leadTokens) {
-              const p = rem.indexOf(tok);
-              if (p !== -1 && (foundPos === -1 || p < foundPos)) {
-                foundPos = p;
-                foundTok = tok;
-              }
-            }
-            if (foundPos === -1) {
-              ctx.font = `500 ${plan.hlFs}px ${FONT_STACK}`;
-              ctx.fillStyle = "#1f2329";
-              ctx.fillText(rem, curX, ly);
-              break;
-            }
-            if (foundPos > 0) {
-              const before = rem.slice(0, foundPos);
-              ctx.font = `500 ${plan.hlFs}px ${FONT_STACK}`;
-              ctx.fillStyle = "#1f2329";
-              ctx.fillText(before, curX, ly);
-              curX += ctx.measureText(before).width;
-            }
-            ctx.font = `700 ${plan.hlFs}px ${FONT_STACK}`;
+        const fTopY = y + Math.round(12 * plan.scale);
+        plan.focusLines.forEach((line, idx) => {
+          const ly = fTopY + idx * plan.focusLH;
+          if (idx === 0 && line.startsWith("焦点：")) {
+            ctx.font = `700 ${plan.focusFs}px ${FONT_STACK}`;
             ctx.fillStyle = "#436fb5";
-            ctx.fillText(foundTok, curX, ly);
-            curX += ctx.measureText(foundTok).width;
-            rem = rem.slice(foundPos + foundTok.length);
+            ctx.fillText("焦点：", CONTENT_X + 18, ly);
+            const lw = ctx.measureText("焦点：").width;
+            ctx.font = `500 ${plan.focusFs}px ${FONT_STACK}`;
+            ctx.fillStyle = "#1f2329";
+            ctx.fillText(line.slice(3), CONTENT_X + 18 + lw, ly);
+          } else {
+            ctx.font = `500 ${plan.focusFs}px ${FONT_STACK}`;
+            ctx.fillStyle = "#1f2329";
+            ctx.fillText(line, CONTENT_X + 18, ly);
           }
         });
       }
 
-      // 底部锚定底栏（分隔线 + 关联标的/热议平台/关键词；非社会热点仅保留精简出处）
+      // 底部锚定底栏（分隔线 + 关联标的/热议平台/关键词；非社会热点保留精简出处）
       let fy = CARD_Y + CARD_H - plan.footerH;
       ctx.fillStyle = "rgba(18, 19, 23, 0.085)";
       ctx.fillRect(CONTENT_X, fy, CONTENT_W, 1);
@@ -2291,9 +2317,9 @@
           ctx.font = `600 ${plan.chipFs}px ${FONT_STACK}`;
           ctx.fillStyle = c.fg;
           ctx.textBaseline = "middle";
-          ctx.fillText(c.text, c.x + Math.round(9 * plan.scale), cy + plan.chipH / 2 + 0.5);
+          ctx.fillText(c.text, c.x + Math.round(8 * plan.scale), cy + plan.chipH / 2 + 0.5);
         }
-        fy += plan.chipsBlockH + (plan.showSourceRow ? Math.round(10 * plan.scale) : 0);
+        fy += plan.chipsBlockH + (plan.showSourceRow ? Math.round(8 * plan.scale) : 0);
       }
 
       if (plan.showSourceRow) {
