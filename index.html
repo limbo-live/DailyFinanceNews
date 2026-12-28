@@ -2080,7 +2080,7 @@
         let focusLines = [];
         let focusBoxH = 0;
         if (focusText) {
-          ctx.font = `500 ${focusFs}px ${FONT_STACK}`;
+          ctx.font = `400 ${focusFs}px ${FONT_STACK}`;
           focusLines = wrapCanvasLines(ctx, focusText, CONTENT_W - 28);
           focusBoxH = focusLines.length * focusLH + Math.round(20 * scale);
         }
@@ -2297,11 +2297,11 @@
             ctx.fillStyle = "#6e4214";
             ctx.fillText("焦点：", CONTENT_X + 14, ly);
             const lw = ctx.measureText("焦点：").width;
-            ctx.font = `500 ${plan.focusFs}px ${FONT_STACK}`;
+            ctx.font = `400 ${plan.focusFs}px ${FONT_STACK}`;
             ctx.fillStyle = "#6e4214";
             ctx.fillText(line.slice(3), CONTENT_X + 14 + lw, ly);
           } else {
-            ctx.font = `500 ${plan.focusFs}px ${FONT_STACK}`;
+            ctx.font = `400 ${plan.focusFs}px ${FONT_STACK}`;
             ctx.fillStyle = "#6e4214";
             ctx.fillText(line, CONTENT_X + 14, ly);
           }
