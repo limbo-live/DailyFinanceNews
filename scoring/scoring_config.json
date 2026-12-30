@@ -1,0 +1,113 @@
+{
+  "schema_version": "horizon-aligned-1.0",
+  "framework": "Horizon",
+  "reference": "https://github.com/Thysrael/Horizon/blob/main/docs/i18n/README.zh.md",
+  "description": "每日综合与财经早报 Horizon 风格评分体系配置：Profile 路由 + 0-10 评分 Rubric + 弹性区间配额（每模块 5-9 条 + 最低分阈值，不强行凑满 9 条）。",
+  "scale": {
+    "min": 0,
+    "max": 10,
+    "weight_multiplier": 10,
+    "weight_tolerance": 5
+  },
+  "processing": {
+    "profiles_dir": "scoring/profiles",
+    "default_profile": "finance-news",
+    "profile_settings": {
+      "finance-news": {
+        "threshold": 5.0,
+        "topic_dedup": true
+      },
+      "tech-news": {
+        "threshold": 5.0,
+        "topic_dedup": true
+      },
+      "science-news": {
+        "threshold": 5.5,
+        "topic_dedup": true
+      },
+      "world-news": {
+        "threshold": 5.0,
+        "topic_dedup": true
+      },
+      "social-pulse": {
+        "threshold": 5.0,
+        "topic_dedup": true
+      }
+    }
+  },
+  "digest": {
+    "min_total_items": 25,
+    "max_total_items": 45,
+    "allow_underfill": true,
+    "underfill_principle": "每模块 5-9 条（最少 5 条、最多 9 条，总计 25-45 条）。未达最低分阈值的条目直接淘汰，不强行凑满 9 条；若某模块初筛后达标条目不足 5 条，须补充联网检索优质信源补足至少 5 条达标条目，严禁用营销/榜单/水帖充数。",
+    "tiers": {
+      "macro": {
+        "title": "宏观地缘",
+        "max_items": 9,
+        "min_items": 5,
+        "threshold": 5.0,
+        "hot_threshold": 6.5,
+        "default_profile": "finance-news",
+        "candidate_profiles": ["finance-news", "world-news"],
+        "topic_dedup": true
+      },
+      "industry": {
+        "title": "行业趋势",
+        "max_items": 9,
+        "min_items": 5,
+        "threshold": 5.0,
+        "hot_threshold": 6.5,
+        "default_profile": "finance-news",
+        "candidate_profiles": ["finance-news", "tech-news", "science-news"],
+        "topic_dedup": true
+      },
+      "stock": {
+        "title": "个股消息",
+        "max_items": 9,
+        "min_items": 5,
+        "threshold": 5.0,
+        "hot_threshold": 6.0,
+        "default_profile": "finance-news",
+        "candidate_profiles": ["finance-news", "tech-news"],
+        "topic_dedup": true
+      },
+      "news": {
+        "title": "全球新闻",
+        "max_items": 9,
+        "min_items": 5,
+        "threshold": 5.0,
+        "default_profile": "world-news",
+        "candidate_profiles": ["world-news", "science-news", "finance-news"],
+        "topic_dedup": true,
+        "weight_from_score": true
+      },
+      "social": {
+        "title": "社会热点",
+        "max_items": 9,
+        "min_items": 5,
+        "threshold": 5.0,
+        "default_profile": "social-pulse",
+        "candidate_profiles": ["social-pulse", "tech-news", "finance-news"],
+        "topic_dedup": true,
+        "weight_from_score": true
+      }
+    }
+  },
+  "guardrails": {
+    "no_popularity_as_importance": "不将热搜排名、超额认购倍数、阅读量或市场情绪直接等同于重要性；社区讨论仅作辅助证据。",
+    "no_unbaselined_percentages": "不奖励缺乏基数与一手信源支撑的大幅百分比波动。",
+    "no_preclinical_extrapolation": "不将小鼠/细胞实验或未同行评审预印本包装为临床/产业落地突破。",
+    "low_substance_score_cap": 5.0,
+    "low_substance_capped_categories": [
+      "拉新送额度/福利活动",
+      "平台自有榜单/好物榜",
+      "无业绩/订单支撑的子公司常规新品宣传",
+      "明星绯闻八卦与买榜炒作",
+      "纯娱乐/影视剧争议"
+    ],
+    "low_substance_cap_note": "上述所有偏营销/榜单/新品通稿/明星八卦/纯娱乐争议类条目统一封顶 5.0 分（对应 weight ≤ 50）：常规热度打 ≤ 4.5 分自然淘汰；仅当非常热门、跨多平台引发广泛关注时，允许以 5.0 分踩线入选并展示在板块尾部，不得排在民生消费、公共安全、宏观与产业实质议题之前。",
+    "no_arithmetic_weight_sequence": "news/social 的 weight 必须由各条独立 horizonScore * 10 映射得出，严禁按 96/94/92… 等差编号。",
+    "weight_note_entity_consistency": "weightNote / horizonReason 中涉及的主体、平台与事件类型必须与正文 title/summary 严格一致。",
+    "market_move_coverage_threshold_pct": 1.5
+  }
+}

@@ -116,6 +116,9 @@ MAJOR_EASTMONEY_ANN = re.compile(
 ENTERTAINMENT_PENALTY = re.compile(
     r"(恋情|绯闻|分手|离婚|官宣结婚|热剧|综艺|明星|网红|CP|粉丝|应援|造型|红毯|票房|演唱会|歌手|演员|剧透|辟谣出轨)"
 )
+PROMO_PENALTY = re.compile(
+    r"(拉新|送Token|免费额度|好物榜|带货榜|年度榜单|助力领|打卡领|买一送一|满减|限时特惠|福利狂欢)"
+)
 SOCIAL_CIVIC_BOOST = re.compile(
     r"(职场|裁员|降薪|欠薪|加班|劳动法|消费|物价|油价|房价|医保|社保|退休|教育|高考|考研|安全|事故|爆炸|诈骗|隐私|维权|退费|外卖|快递|医院|学校|补贴|个税)"
 )
@@ -639,8 +642,12 @@ def score_cluster(cluster: dict[str, Any], bucket: str) -> float:
             score += 8.0
         if ENTERTAINMENT_PENALTY.search(title):
             score -= 14.0
+        if PROMO_PENALTY.search(title):
+            score -= 16.0
         if "gnews-xhs" in {m["source_id"] for m in members}:
             score += 5.0
+    elif PROMO_PENALTY.search(title):
+        score -= 10.0
     return round(score, 1)
 
 
@@ -829,8 +836,26 @@ def main() -> int:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    scoring_cfg_path = Path(__file__).resolve().parent.parent / "scoring" / "scoring_config.json"
+    scoring_note = "Horizon 评分体系：每模块 5-9 条（最少 5 条、最多 9 条）+ 最低分阈值 ≥ 5.0（science-news ≥ 5.5）"
+    if scoring_cfg_path.exists():
+        try:
+            sc = json.loads(scoring_cfg_path.read_text(encoding="utf-8"))
+            tiers_cfg = sc.get("digest", {}).get("tiers", {})
+            min_total = sc.get("digest", {}).get("min_total_items", 25)
+            max_total = sc.get("digest", {}).get("max_total_items", 45)
+            cap_desc = ", ".join(
+                f"{k}:{v.get('min_items', 5)}-{v.get('max_items', 9)}(≥{v.get('threshold', 5.0)})"
+                for k, v in tiers_cfg.items()
+            )
+            scoring_note = f"Horizon 评分配置 ({sc.get('schema_version', 'horizon')}): 总计 {min_total}-{max_total} 条 | {cap_desc}"
+        except Exception:
+            pass
+
     lines = [
         f"# DailyFinanceNews Deterministic Candidate Pool v2 ({cutoff_dt.strftime('%Y-%m-%d')} 08:00 BJT)",
+        f"- {scoring_note}",
+        "- Scoring contract: Read `scoring/scoring_config.json` & `scoring/profiles/<id>/{match.md,analysis.md}`. Required fields per item: `horizonProfile`, `horizonScore` (0-10, >= threshold), `horizonReason`; `isHot` must match `hot_threshold`; `news`/`social` `weight` = `round(horizonScore * 10)` (±5, no arithmetic step sequence); low-substance categories (promo/ranking/routine product PR/gossip/pure entertainment) cap at `5.0` (only shown at tail when very hot).",
         f"- Sources OK: **{len(ok_sources)}/{len(health)}** | Raw: {len(all_items)} | In-Window: {len(filtered)} (dropped future={dropped_future}, stale={dropped_stale}) | Global Unique Clusters: **{len(clusters)}** | Deep Excerpts: **{deep_fetched}**",
     ]
     if failed_sources:

@@ -1,0 +1,10 @@
+{
+  "id": "social-pulse",
+  "name": "Social Pulse & Public Discourse",
+  "display_names": {
+    "zh": "社会热点"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "source": "Custom Horizon-aligned profile for DailyFinanceNews social tier"
+}

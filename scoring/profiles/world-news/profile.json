@@ -1,0 +1,10 @@
+{
+  "id": "world-news",
+  "name": "World & Public Affairs",
+  "display_names": {
+    "zh": "全球新闻"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "source": "Custom Horizon-aligned profile for DailyFinanceNews news tier"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "finance-news",
+  "name": "Financial News",
+  "display_names": {
+    "zh": "财经新闻"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "source": "Adapted from Thysrael/Horizon profiles/finance-news"
+}

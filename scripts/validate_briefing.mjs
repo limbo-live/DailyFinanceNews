@@ -1,17 +1,27 @@
 #!/usr/bin/env node
 /**
- * DailyFinanceNews Automated Validator.
+ * DailyFinanceNews Automated Validator (Horizon-Aligned Scoring + Dynamic Caps).
  * Verifies JS syntax, schema parity, 3x5 marketGroups order, upcomingCalendar,
- * 5x9=45 counts, isHot sorting, weight descending order, 8 social platforms,
- * global 45-item cross-tier deduplication, timestamp hard rules, and privacy.
+ * dynamic per-tier range (5..9, total 25..45, allow underfill below 9), Horizon profile &
+ * 0-10 threshold (>= 5.0 / profile threshold), isHot alignment, weight mapping,
+ * global cross-tier deduplication, timestamp hard rules, and privacy.
+ *
+ * Usage:
+ *   node scripts/validate_briefing.mjs [YYYY-MM-DD] [--strict-scoring]
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
 
-const repoDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const targetDate = process.argv[2] || null;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const repoDir = path.resolve(__dirname, "..");
+
+const cliArgs = process.argv.slice(2);
+const strictScoringFlag = cliArgs.includes("--strict-scoring");
+const targetDate = cliArgs.find((a) => !a.startsWith("--")) || null;
 
 function loadJsWindowVar(filePath, varName) {
   const code = fs.readFileSync(filePath, "utf8");
@@ -25,6 +35,36 @@ const warnings = [];
 function assert(cond, msg) {
   if (!cond) errors.push(msg);
 }
+
+// 1. Load and validate Horizon scoring config + profile files
+const scoringConfigPath = path.join(repoDir, "scoring", "scoring_config.json");
+let scoringCfg = null;
+assert(fs.existsSync(scoringConfigPath), "Missing scoring/scoring_config.json");
+if (fs.existsSync(scoringConfigPath)) {
+  try {
+    scoringCfg = JSON.parse(fs.readFileSync(scoringConfigPath, "utf8"));
+  } catch (e) {
+    errors.push(`Invalid JSON in scoring/scoring_config.json: ${e.message}`);
+  }
+}
+
+const profileSettings = scoringCfg?.processing?.profile_settings || {};
+const knownProfiles = new Set(Object.keys(profileSettings));
+if (scoringCfg?.processing?.profiles_dir) {
+  const profilesDir = path.join(repoDir, scoringCfg.processing.profiles_dir);
+  for (const pid of knownProfiles) {
+    for (const fname of ["profile.json", "match.md", "analysis.md"]) {
+      const fpath = path.join(profilesDir, pid, fname);
+      assert(fs.existsSync(fpath), `Missing profile file: ${scoringCfg.processing.profiles_dir}/${pid}/${fname}`);
+    }
+  }
+}
+
+const scaleCfg = scoringCfg?.scale || { min: 0, max: 10, weight_multiplier: 10, weight_tolerance: 5 };
+const digestCfg = scoringCfg?.digest || {};
+const minTotalItems = typeof digestCfg.min_total_items === "number" ? digestCfg.min_total_items : 25;
+const maxTotalItems = typeof digestCfg.max_total_items === "number" ? digestCfg.max_total_items : 45;
+const allowUnderfill = digestCfg.allow_underfill !== false;
 
 const newsPath = path.join(repoDir, "news_data.js");
 const manifestPath = path.join(repoDir, "archive", "manifest.js");
@@ -64,15 +104,24 @@ const expectedCodes = [
   ["XAU", "NYMEX", "US10Y", "DXY", "CNY"],
 ];
 assert(Array.isArray(data.marketGroups) && data.marketGroups.length === 3, "marketGroups must have 3 groups");
+const bigEquityMoves = [];
+const moveThreshold = scoringCfg?.guardrails?.market_move_coverage_threshold_pct ?? 1.5;
 if (Array.isArray(data.marketGroups) && data.marketGroups.length === 3) {
   for (let g = 0; g < 3; g++) {
-    const items = data.marketGroups[g].items || [];
-    assert(items.length === 5, `marketGroups[${g}] must have 5 items, got ${items.length}`);
-    const gotCodes = items.map((x) => x.code);
+    const grpItems = data.marketGroups[g].items || [];
+    assert(grpItems.length === 5, `marketGroups[${g}] must have 5 items, got ${grpItems.length}`);
+    const gotCodes = grpItems.map((x) => x.code);
     assert(
       JSON.stringify(gotCodes) === JSON.stringify(expectedCodes[g]),
       `marketGroups[${g}] code order mismatch: ${JSON.stringify(gotCodes)} vs ${JSON.stringify(expectedCodes[g])}`
     );
+    if (g < 2) {
+      for (const m of grpItems) {
+        if (typeof m.change === "number" && Math.abs(m.change) >= moveThreshold) {
+          bigEquityMoves.push(`${m.name}(${m.changeText})`);
+        }
+      }
+    }
   }
 }
 
@@ -87,22 +136,45 @@ if (cal) {
   }
 }
 
-// Items 5x9 = 45 checks
+// Items dynamic range (5..9 per tier, 25..45 total) + Horizon scoring checks
 const items = data.items || [];
-assert(items.length === 45, `Total items must be 45, got ${items.length}`);
+assert(
+  items.length >= minTotalItems && items.length <= maxTotalItems,
+  `Total items must be within [${minTotalItems}, ${maxTotalItems}], got ${items.length}`
+);
 const ids = new Set(items.map((x) => x.id));
 assert(ids.size === items.length, "Duplicate item IDs detected");
 
+const autoStrictFromDate = "2026-12-30";
+const hasAnyHorizonField = Boolean(data.scoringSystem) || items.some((x) => typeof x.horizonScore === "number" || Boolean(x.horizonProfile));
+const enforceScoring = strictScoringFlag || hasAnyHorizonField || editionDate >= autoStrictFromDate;
+if (!enforceScoring) {
+  warnings.push("Legacy edition without horizonScore fields; pass --strict-scoring to require Horizon fields on new editions");
+}
+
 const tiers = ["macro", "industry", "stock", "news", "social"];
+const tierSummary = [];
+
 for (const t of tiers) {
   const arr = items.filter((x) => x.tier === t);
-  assert(arr.length === 9, `Tier ${t} must have 9 items, got ${arr.length}`);
+  const tCfg = digestCfg.tiers?.[t] || { max_items: 9, min_items: 5, threshold: 5.0 };
+  const maxItems = typeof tCfg.max_items === "number" ? tCfg.max_items : 9;
+  const minItems = allowUnderfill ? (typeof tCfg.min_items === "number" ? tCfg.min_items : 5) : maxItems;
+
+  assert(
+    arr.length >= minItems && arr.length <= maxItems,
+    `Tier ${t} item count must be within [${minItems}, ${maxItems}], got ${arr.length}`
+  );
+
+  const scoredVals = [];
 
   if (["macro", "industry", "stock"].includes(t)) {
     let seenNonHot = false;
-    for (const it of arr) {
+    for (let i = 0; i < arr.length; i++) {
+      const it = arr[i];
       if (!it.isHot) seenNonHot = true;
       else if (seenNonHot) errors.push(`isHot ordering violated in ${t}: ${it.id} appears after non-hot item`);
+
       assert(Array.isArray(it.tickers) && it.tickers.length > 0, `${it.id} missing non-empty tickers array`);
       for (const tk of it.tickers || []) {
         assert(
@@ -114,6 +186,15 @@ for (const t of tiers) {
           assert(typeof tk.name === "string" && tk.name.length > 0, `${it.id} ticker missing name`);
           assert(typeof tk.chg === "string" && tk.chg.length > 0, `${it.id} ticker missing chg`);
           assert(["up", "down", "flat"].includes(tk.dir), `${it.id} ticker invalid dir: ${tk.dir}`);
+        }
+      }
+
+      if (enforceScoring && i > 0) {
+        const prev = arr[i - 1];
+        if (Boolean(prev.isHot) === Boolean(it.isHot) && typeof prev.horizonScore === "number" && typeof it.horizonScore === "number") {
+          if (it.horizonScore > prev.horizonScore) {
+            errors.push(`horizonScore descending order violated in ${t}: ${it.id}(${it.horizonScore}) > ${prev.id}(${prev.horizonScore})`);
+          }
         }
       }
     }
@@ -132,6 +213,15 @@ for (const t of tiers) {
         assert(Array.isArray(it.platforms) && it.platforms.length > 0 && it.platforms.every((x) => typeof x === "string" && x.length > 0), `${it.id} invalid platforms`);
       }
     }
+
+    // Warn on synthetic arithmetic weight sequences (e.g. 96, 94, 92, 90...)
+    if (arr.length >= 5) {
+      const diffs = [];
+      for (let i = 1; i < arr.length; i++) diffs.push(arr[i - 1].weight - arr[i].weight);
+      if (diffs[0] > 0 && diffs.every((d) => d === diffs[0])) {
+        warnings.push(`Tier ${t} weights form an exact arithmetic sequence (step -${diffs[0]}): verify scores are independently assessed`);
+      }
+    }
   }
 
   for (const it of arr) {
@@ -139,21 +229,73 @@ for (const t of tiers) {
       assert(Boolean(it[f]), `${it.id} missing field: ${f}`);
     }
     assert(Array.isArray(it.paragraphs) && it.paragraphs.length >= 3, `${it.id} paragraphs should have >= 3 entries`);
+
+    if (enforceScoring) {
+      assert(typeof it.horizonProfile === "string" && knownProfiles.has(it.horizonProfile), `${it.id} invalid or missing horizonProfile: ${it.horizonProfile}`);
+      if (Array.isArray(tCfg.candidate_profiles) && it.horizonProfile && !tCfg.candidate_profiles.includes(it.horizonProfile)) {
+        warnings.push(`${it.id} uses profile "${it.horizonProfile}" outside tier ${t} candidates [${tCfg.candidate_profiles.join(", ")}]`);
+      }
+
+      assert(
+        typeof it.horizonScore === "number" && Number.isFinite(it.horizonScore) && it.horizonScore >= scaleCfg.min && it.horizonScore <= scaleCfg.max,
+        `${it.id} invalid or missing horizonScore (expected ${scaleCfg.min}-${scaleCfg.max}): ${it.horizonScore}`
+      );
+      assert(typeof it.horizonReason === "string" && it.horizonReason.trim().length > 0, `${it.id} missing horizonReason`);
+
+      if (typeof it.horizonScore === "number") {
+        scoredVals.push(it.horizonScore);
+        const profThresh = profileSettings[it.horizonProfile]?.threshold ?? 5.0;
+        const tierThresh = typeof tCfg.threshold === "number" ? tCfg.threshold : 5.0;
+        const effectiveThresh = Math.max(profThresh, tierThresh);
+        assert(
+          it.horizonScore >= effectiveThresh,
+          `${it.id} horizonScore ${it.horizonScore} is below threshold ${effectiveThresh} (tier=${t}, profile=${it.horizonProfile})`
+        );
+
+        if (typeof tCfg.hot_threshold === "number") {
+          const shouldBeHot = it.horizonScore >= tCfg.hot_threshold;
+          assert(
+            Boolean(it.isHot) === shouldBeHot,
+            `${it.id} isHot=${Boolean(it.isHot)} disagrees with horizonScore=${it.horizonScore} vs hot_threshold=${tCfg.hot_threshold}`
+          );
+        }
+
+        if (tCfg.weight_from_score && typeof it.weight === "number") {
+          const expectedWeight = Math.round(it.horizonScore * (scaleCfg.weight_multiplier || 10));
+          const tol = scaleCfg.weight_tolerance ?? 5;
+          assert(
+            Math.abs(it.weight - expectedWeight) <= tol,
+            `${it.id} weight=${it.weight} diverges from horizonScore*10 (${expectedWeight}) beyond ±${tol}`
+          );
+        }
+      }
+    }
+  }
+
+  const avgStr = scoredVals.length ? ` avg=${(scoredVals.reduce((s, v) => s + v, 0) / scoredVals.length).toFixed(2)}` : "";
+  tierSummary.push(`${t}=${arr.length}/${maxItems}${avgStr}`);
+}
+
+// Social 8-platform coverage check (advisory warning under dynamic caps)
+const socialPlatforms = new Set();
+const socialItems = items.filter((x) => x.tier === "social");
+for (const it of socialItems) {
+  for (const p of it.platforms || []) socialPlatforms.add(p);
+}
+if (socialItems.length > 0) {
+  const mustCover = ["小红书", "知乎", "抖音", "B站", "百度", "微博", "Reddit", "X"];
+  const joinedPlatforms = [...socialPlatforms].join(" ");
+  const missingPlatforms = mustCover.filter((m) => !joinedPlatforms.includes(m));
+  if (missingPlatforms.length > 0) {
+    warnings.push(`Social platforms not present in surviving items (${socialItems.length} items): ${missingPlatforms.join(", ")}`);
   }
 }
 
-// Social 8-platform coverage check
-const socialPlatforms = new Set();
-for (const it of items.filter((x) => x.tier === "social")) {
-  for (const p of it.platforms || []) socialPlatforms.add(p);
-}
-const mustCover = ["小红书", "知乎", "抖音", "B站", "百度", "微博", "Reddit", "X"];
-const joinedPlatforms = [...socialPlatforms].join(" ");
-for (const m of mustCover) {
-  if (!joinedPlatforms.includes(m)) warnings.push(`Social platforms may be missing: ${m} (got: ${[...socialPlatforms].join(", ")})`);
+if (bigEquityMoves.length > 0) {
+  warnings.push(`Notable equity index moves (>=${moveThreshold}%): ${bigEquityMoves.join(", ")} — ensure driver coverage in macro/stock`);
 }
 
-// Global 45-item cross-tier / intra-tier duplicate check
+// Global cross-tier / intra-tier duplicate check
 function titleTokens(str) {
   const tokens = new Set();
   const low = str.toLowerCase();
@@ -187,7 +329,7 @@ for (let i = 0; i < tokenMap.length; i++) {
   }
 }
 if (dupPairs.length > 0) {
-  errors.push(`Potential duplicate events across 45 items:\n  - ${dupPairs.join("\n  - ")}`);
+  errors.push(`Potential duplicate events across ${items.length} items:\n  - ${dupPairs.join("\n  - ")}`);
 }
 
 // Exact HH:MM timestamp audit
@@ -204,14 +346,18 @@ for (const pat of secretPatterns) {
 }
 
 console.log(`=== DailyFinanceNews Validator (${editionDate}) ===`);
-console.log(`Counts: total=${items.length} | ` + tiers.map((t) => `${t}=${items.filter((x) => x.tier === t).length}`).join(", "));
+console.log(`Scoring mode: ${enforceScoring ? "Horizon strict" : "Legacy compatible"} | Config: ${scoringCfg?.schema_version || "none"}`);
+console.log(`Counts: total=${items.length} (allowed ${minTotalItems}-${maxTotalItems}) | ${tierSummary.join(", ")}`);
 console.log(`Exact HH:MM entries (${hhmmList.length}): ${hhmmList.join(", ") || "none"}`);
-console.log(`Social platforms (${socialPlatforms.size}): ${[...socialPlatforms].join(", ")}`);
+console.log(`Social platforms (${socialPlatforms.size}): ${[...socialPlatforms].join(", ") || "none"}`);
 if (warnings.length) {
   console.log(`WARNINGS (${warnings.length}):\n  - ${warnings.join("\n  - ")}`);
 }
 if (errors.length) {
   console.error(`FAILED (${errors.length} errors):\n  - ${errors.join("\n  - ")}`);
+  if (enforceScoring) {
+    console.error("Hint: Follow scoring/scoring_config.json and scoring/profiles/<id>/{match.md,analysis.md} (5-9 items/tier, threshold >= 5.0, science-news >= 5.5, low-substance cap 5.0).");
+  }
   process.exit(1);
 }
 console.log("ALL CHECKS PASSED!");

@@ -1,0 +1,10 @@
+{
+  "id": "science-news",
+  "name": "Science News",
+  "display_names": {
+    "zh": "科学新闻"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "source": "Adapted from Thysrael/Horizon profiles/science-news"
+}
