@@ -1,10 +1,11 @@
 {
   "id": "social-pulse",
-  "name": "Social Pulse & Public Discourse",
+  "name": "Social Pulse & Cross-Platform Heat",
   "display_names": {
-    "zh": "社会热点"
+    "zh": "社会热点（跨平台热度体系）"
   },
+  "scoring_mode": "cross_platform_heat",
   "match": "match.md",
   "analysis": "analysis.md",
-  "source": "Custom Horizon-aligned profile for DailyFinanceNews social tier"
+  "source": "Independent cross-platform heat rubric (0-100) for DailyFinanceNews social tier"
 }

@@ -1,13 +1,25 @@
 {
-  "schema_version": "horizon-aligned-1.0",
-  "framework": "Horizon",
+  "schema_version": "horizon-dual-track-1.1",
+  "framework": "Horizon (4 core tiers) + Cross-Platform Heat (social)",
   "reference": "https://github.com/Thysrael/Horizon/blob/main/docs/i18n/README.zh.md",
-  "description": "每日综合与财经早报 Horizon 风格评分体系配置：Profile 路由 + 0-10 评分 Rubric + 弹性区间配额（每模块 5-9 条 + 最低分阈值，不强行凑满 9 条）。",
+  "description": "每日综合与财经早报 4+1 双轨制评分体系：macro/industry/stock/news 采用 Horizon 0-10 重要度评分与最低分阈值（每模块 5-9 条）；social 采用独立的跨平台讨论热度体系（0-100，每模块 5-9 条），以真实热度与破圈共鸣为主导。",
   "scale": {
     "min": 0,
     "max": 10,
     "weight_multiplier": 10,
     "weight_tolerance": 5
+  },
+  "social_heat_scale": {
+    "min": 0,
+    "max": 100,
+    "min_weight_threshold": 55,
+    "tiers": {
+      "viral_90_98": "全网现象级破圈（4+ 核心平台高位热搜或中外双圈大共振）",
+      "hot_78_89": "跨平台高热议题（2-4 个核心平台热榜前列、高搜索/高互动共鸣）",
+      "niche_65_77": "垂类主阵地强热并向外扩散（小红书/B站/知乎/Reddit/X 等）",
+      "baseline_55_64": "中等热度底线（有真实讨论但破圈有限）",
+      "drop_below_55": "淘汰（单平台自夸PR/纯广告软文/买榜/跨日重复旧帖）"
+    }
   },
   "processing": {
     "profiles_dir": "scoring/profiles",
@@ -30,7 +42,8 @@
         "topic_dedup": true
       },
       "social-pulse": {
-        "threshold": 5.0,
+        "mode": "cross_platform_heat",
+        "min_weight": 55,
         "topic_dedup": true
       }
     }
@@ -39,10 +52,11 @@
     "min_total_items": 25,
     "max_total_items": 45,
     "allow_underfill": true,
-    "underfill_principle": "每模块 5-9 条（最少 5 条、最多 9 条，总计 25-45 条）。未达最低分阈值的条目直接淘汰，不强行凑满 9 条；若某模块初筛后达标条目不足 5 条，须补充联网检索优质信源补足至少 5 条达标条目，严禁用营销/榜单/水帖充数。",
+    "underfill_principle": "每模块 5-9 条（最少 5 条、最多 9 条，总计 25-45 条），不强行凑满 9 条。前 4 模块按 Horizon 最低分阈值（>= 5.0，science-news >= 5.5）过滤；social 按跨平台热度体系（>= 55 分）过滤并剔除跨日重复与纯软文/单平台自夸 PR。",
     "tiers": {
       "macro": {
         "title": "宏观地缘",
+        "scoring_mode": "horizon",
         "max_items": 9,
         "min_items": 5,
         "threshold": 5.0,
@@ -53,6 +67,7 @@
       },
       "industry": {
         "title": "行业趋势",
+        "scoring_mode": "horizon",
         "max_items": 9,
         "min_items": 5,
         "threshold": 5.0,
@@ -63,6 +78,7 @@
       },
       "stock": {
         "title": "个股消息",
+        "scoring_mode": "horizon",
         "max_items": 9,
         "min_items": 5,
         "threshold": 5.0,
@@ -73,6 +89,7 @@
       },
       "news": {
         "title": "全球新闻",
+        "scoring_mode": "horizon",
         "max_items": 9,
         "min_items": 5,
         "threshold": 5.0,
@@ -83,31 +100,22 @@
       },
       "social": {
         "title": "社会热点",
+        "scoring_mode": "cross_platform_heat",
         "max_items": 9,
         "min_items": 5,
-        "threshold": 5.0,
+        "min_weight": 55,
         "default_profile": "social-pulse",
-        "candidate_profiles": ["social-pulse", "tech-news", "finance-news"],
+        "candidate_profiles": ["social-pulse"],
         "topic_dedup": true,
-        "weight_from_score": true
+        "weight_from_score": false
       }
     }
   },
   "guardrails": {
-    "no_popularity_as_importance": "不将热搜排名、超额认购倍数、阅读量或市场情绪直接等同于重要性；社区讨论仅作辅助证据。",
-    "no_unbaselined_percentages": "不奖励缺乏基数与一手信源支撑的大幅百分比波动。",
-    "no_preclinical_extrapolation": "不将小鼠/细胞实验或未同行评审预印本包装为临床/产业落地突破。",
-    "low_substance_score_cap": 5.0,
-    "low_substance_capped_categories": [
-      "拉新送额度/福利活动",
-      "平台自有榜单/好物榜",
-      "无业绩/订单支撑的子公司常规新品宣传",
-      "明星绯闻八卦与买榜炒作",
-      "纯娱乐/影视剧争议"
-    ],
-    "low_substance_cap_note": "上述所有偏营销/榜单/新品通稿/明星八卦/纯娱乐争议类条目统一封顶 5.0 分（对应 weight ≤ 50）：常规热度打 ≤ 4.5 分自然淘汰；仅当非常热门、跨多平台引发广泛关注时，允许以 5.0 分踩线入选并展示在板块尾部，不得排在民生消费、公共安全、宏观与产业实质议题之前。",
-    "no_arithmetic_weight_sequence": "news/social 的 weight 必须由各条独立 horizonScore * 10 映射得出，严禁按 96/94/92… 等差编号。",
-    "weight_note_entity_consistency": "weightNote / horizonReason 中涉及的主体、平台与事件类型必须与正文 title/summary 严格一致。",
+    "horizon_tiers": "macro/industry/stock/news 严格遵循 Horizon 原则：热度不等于重要性、不奖励无基线大幅百分比、不将动物/实验室结果外推为临床或产业突破；低实质类别（营销拉新、平台榜单、无订单新品通稿等）在 Horizon 板块统一封顶 5.0 分。",
+    "social_tier": "social 板块独立采用跨平台讨论热度体系（0-100），以真实站内热度、8大平台跨圈共振与大众情绪共鸣为主导，不再套用 Horizon 重要度压分；仅守住两条防线：跨日不重复、过滤纯广告软文/买榜/单一平台自夸 PR 报告。",
+    "no_arithmetic_weight_sequence": "news 与 social 的 weight 均须逐条独立打分，严禁使用固定步长等差数列（如 95/93/91…79）充当排名编号。",
+    "weight_note_entity_consistency": "weightNote / horizonReason 中涉及的主体、平台与事件类别必须与正文 title/summary 严格一致。",
     "market_move_coverage_threshold_pct": 1.5
   }
 }

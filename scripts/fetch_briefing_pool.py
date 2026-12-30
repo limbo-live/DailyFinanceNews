@@ -837,25 +837,28 @@ def main() -> int:
         p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     scoring_cfg_path = Path(__file__).resolve().parent.parent / "scoring" / "scoring_config.json"
-    scoring_note = "Horizon 评分体系：每模块 5-9 条（最少 5 条、最多 9 条）+ 最低分阈值 ≥ 5.0（science-news ≥ 5.5）"
+    scoring_note = "4+1 双轨制评分：每模块 5-9 条 | macro/industry/stock/news 采用 Horizon (>=5.0, science-news >=5.5)；social 采用独立跨平台热度体系 (0-100, >=55)"
     if scoring_cfg_path.exists():
         try:
             sc = json.loads(scoring_cfg_path.read_text(encoding="utf-8"))
             tiers_cfg = sc.get("digest", {}).get("tiers", {})
             min_total = sc.get("digest", {}).get("min_total_items", 25)
             max_total = sc.get("digest", {}).get("max_total_items", 45)
-            cap_desc = ", ".join(
-                f"{k}:{v.get('min_items', 5)}-{v.get('max_items', 9)}(≥{v.get('threshold', 5.0)})"
-                for k, v in tiers_cfg.items()
-            )
-            scoring_note = f"Horizon 评分配置 ({sc.get('schema_version', 'horizon')}): 总计 {min_total}-{max_total} 条 | {cap_desc}"
+            parts = []
+            for k, v in tiers_cfg.items():
+                rng = f"{v.get('min_items', 5)}-{v.get('max_items', 9)}"
+                if v.get("scoring_mode") == "cross_platform_heat":
+                    parts.append(f"{k}:{rng}(Heat≥{v.get('min_weight', 55)})")
+                else:
+                    parts.append(f"{k}:{rng}(Horizon≥{v.get('threshold', 5.0)})")
+            scoring_note = f"4+1 双轨评分配置 ({sc.get('schema_version', 'dual-track')}): 总计 {min_total}-{max_total} 条 | " + ", ".join(parts)
         except Exception:
             pass
 
     lines = [
         f"# DailyFinanceNews Deterministic Candidate Pool v2 ({cutoff_dt.strftime('%Y-%m-%d')} 08:00 BJT)",
         f"- {scoring_note}",
-        "- Scoring contract: Read `scoring/scoring_config.json` & `scoring/profiles/<id>/{match.md,analysis.md}`. Required fields per item: `horizonProfile`, `horizonScore` (0-10, >= threshold), `horizonReason`; `isHot` must match `hot_threshold`; `news`/`social` `weight` = `round(horizonScore * 10)` (±5, no arithmetic step sequence); low-substance categories (promo/ranking/routine product PR/gossip/pure entertainment) cap at `5.0` (only shown at tail when very hot).",
+        "- Scoring contract: Read `scoring/README.md`, `scoring/scoring_config.json` & `scoring/profiles/<id>/{match.md,analysis.md}`. For `macro`/`industry`/`stock`/`news`: require `horizonProfile`, `horizonScore` (0-10, >= threshold), `horizonReason`, `isHot` matching `hot_threshold`, `news.weight = round(horizonScore*10)` (±5). For `social`: independent cross-platform heat (0-100, `weight >= 55`, no arithmetic step sequence, drop cross-day duplicates and pure promo/self-PR).",
         f"- Sources OK: **{len(ok_sources)}/{len(health)}** | Raw: {len(all_items)} | In-Window: {len(filtered)} (dropped future={dropped_future}, stale={dropped_stale}) | Global Unique Clusters: **{len(clusters)}** | Deep Excerpts: **{deep_fetched}**",
     ]
     if failed_sources:

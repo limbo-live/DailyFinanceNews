@@ -157,7 +157,8 @@ const tierSummary = [];
 
 for (const t of tiers) {
   const arr = items.filter((x) => x.tier === t);
-  const tCfg = digestCfg.tiers?.[t] || { max_items: 9, min_items: 5, threshold: 5.0 };
+  const tCfg = digestCfg.tiers?.[t] || { max_items: 9, min_items: 5, threshold: 5.0, scoring_mode: t === "social" ? "cross_platform_heat" : "horizon" };
+  const scoringMode = tCfg.scoring_mode || (t === "social" ? "cross_platform_heat" : "horizon");
   const maxItems = typeof tCfg.max_items === "number" ? tCfg.max_items : 9;
   const minItems = allowUnderfill ? (typeof tCfg.min_items === "number" ? tCfg.min_items : 5) : maxItems;
 
@@ -167,6 +168,7 @@ for (const t of tiers) {
   );
 
   const scoredVals = [];
+  const weightVals = [];
 
   if (["macro", "industry", "stock"].includes(t)) {
     let seenNonHot = false;
@@ -230,7 +232,7 @@ for (const t of tiers) {
     }
     assert(Array.isArray(it.paragraphs) && it.paragraphs.length >= 3, `${it.id} paragraphs should have >= 3 entries`);
 
-    if (enforceScoring) {
+    if (enforceScoring && scoringMode === "horizon") {
       assert(typeof it.horizonProfile === "string" && knownProfiles.has(it.horizonProfile), `${it.id} invalid or missing horizonProfile: ${it.horizonProfile}`);
       if (Array.isArray(tCfg.candidate_profiles) && it.horizonProfile && !tCfg.candidate_profiles.includes(it.horizonProfile)) {
         warnings.push(`${it.id} uses profile "${it.horizonProfile}" outside tier ${t} candidates [${tCfg.candidate_profiles.join(", ")}]`);
@@ -269,10 +271,18 @@ for (const t of tiers) {
           );
         }
       }
+    } else if (enforceScoring && scoringMode === "cross_platform_heat") {
+      const minW = typeof tCfg.min_weight === "number" ? tCfg.min_weight : (scoringCfg?.social_heat_scale?.min_weight_threshold ?? 55);
+      if (typeof it.weight === "number") {
+        weightVals.push(it.weight);
+        assert(it.weight >= minW, `${it.id} heat weight ${it.weight} is below social min_weight ${minW}`);
+      }
     }
   }
 
-  const avgStr = scoredVals.length ? ` avg=${(scoredVals.reduce((s, v) => s + v, 0) / scoredVals.length).toFixed(2)}` : "";
+  let avgStr = "";
+  if (scoredVals.length) avgStr = ` avg=${(scoredVals.reduce((s, v) => s + v, 0) / scoredVals.length).toFixed(2)}`;
+  else if (weightVals.length) avgStr = ` avgW=${(weightVals.reduce((s, v) => s + v, 0) / weightVals.length).toFixed(1)}`;
   tierSummary.push(`${t}=${arr.length}/${maxItems}${avgStr}`);
 }
 
@@ -346,7 +356,7 @@ for (const pat of secretPatterns) {
 }
 
 console.log(`=== DailyFinanceNews Validator (${editionDate}) ===`);
-console.log(`Scoring mode: ${enforceScoring ? "Horizon strict" : "Legacy compatible"} | Config: ${scoringCfg?.schema_version || "none"}`);
+console.log(`Scoring mode: ${enforceScoring ? "4+1 Dual-Track (Horizon + SocialHeat)" : "Legacy compatible"} | Config: ${scoringCfg?.schema_version || "none"}`);
 console.log(`Counts: total=${items.length} (allowed ${minTotalItems}-${maxTotalItems}) | ${tierSummary.join(", ")}`);
 console.log(`Exact HH:MM entries (${hhmmList.length}): ${hhmmList.join(", ") || "none"}`);
 console.log(`Social platforms (${socialPlatforms.size}): ${[...socialPlatforms].join(", ") || "none"}`);
@@ -356,7 +366,7 @@ if (warnings.length) {
 if (errors.length) {
   console.error(`FAILED (${errors.length} errors):\n  - ${errors.join("\n  - ")}`);
   if (enforceScoring) {
-    console.error("Hint: Follow scoring/scoring_config.json and scoring/profiles/<id>/{match.md,analysis.md} (5-9 items/tier, threshold >= 5.0, science-news >= 5.5, low-substance cap 5.0).");
+    console.error("Hint: Follow scoring/scoring_config.json (5-9 items/tier; macro/industry/stock/news use Horizon >=5.0, science-news >=5.5; social uses independent cross-platform heat weight >=55).");
   }
   process.exit(1);
 }
