@@ -132,64 +132,69 @@ window.DAILY_BRIEFING_DATA = {
     }
   ],
   "upcomingCalendar": {
+    "title": "即将披露重磅数据",
     "window": "12-31 08:00—01-01 08:00",
     "note": "注：今日A股与美股正常交易；重点关注上午中国官方12月制造业PMI及夜间美国当周初请失业金人数",
     "items": [
       {
-        "timeBjt": "12-31 09:30",
-        "country": "中国",
-        "event": "12月官方制造业PMI",
+        "region": "中国",
+        "name": "12月官方制造业PMI",
         "forecast": "49.5",
         "forecastText": "预 49.5",
         "previous": "49.4",
+        "timeBjt": "12-31 09:30",
         "importance": "high",
         "source": "国家统计局(NBS) / CFLP / 彭博"
       },
       {
-        "timeBjt": "12-31 21:30",
-        "country": "美国",
-        "event": "至12月26日当周初请失业金人数",
+        "region": "美国",
+        "name": "至12月26日当周初请失业金人数",
         "forecast": "18.5万",
         "forecastText": "预 18.5万",
         "previous": "18.1万",
+        "timeBjt": "12-31 21:30",
         "importance": "medium",
         "source": "美国劳工部(DOL) / Investing.com / 金十数据"
       }
     ],
     "nextMajorItems": [
       {
-        "timeBjt": "01-04 09:45",
-        "country": "中国",
-        "event": "12月财新制造业PMI",
+        "region": "中国",
+        "name": "12月财新制造业PMI",
         "forecast": "51.2",
+        "forecastText": "预 51.2",
         "previous": "51.5",
+        "timeBjt": "01-04 09:45",
         "importance": "high",
         "source": "财新 / S&P Global"
       },
       {
-        "timeBjt": "01-05 23:00",
-        "country": "美国",
-        "event": "12月ISM制造业PMI",
+        "region": "美国",
+        "name": "12月ISM制造业PMI",
         "forecast": "48.8",
+        "forecastText": "预 48.8",
         "previous": "48.4",
+        "timeBjt": "01-05 23:00",
         "importance": "high",
         "source": "美国供应管理协会(ISM)"
       },
       {
-        "timeBjt": "01-08 21:30",
-        "country": "美国",
-        "event": "12月季调后非农就业人口及失业率",
+        "region": "美国",
+        "name": "12月季调后非农就业人口及失业率",
         "forecast": "16.0万 / 4.2%",
+        "forecastText": "预 16.0万",
         "previous": "22.7万 / 4.2%",
+        "timeBjt": "01-08 21:30",
         "importance": "high",
         "source": "美国劳工统计局(BLS)"
       },
       {
-        "timeBjt": "01-13 21:30",
-        "country": "美国",
-        "event": "12月CPI通胀报告",
+        "region": "美国",
+        "name": "12月CPI通胀报告",
         "forecast": "2.7%",
+        "forecastText": "预 2.7%",
         "previous": "2.7%",
+        "timeBjt": "01-13 21:30",
         "importance": "high",
         "source": "美国劳工统计局(BLS)"
       }
